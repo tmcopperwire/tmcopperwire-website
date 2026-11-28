@@ -1,0 +1,204 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { team } from '../data/team';
+import { site, whatsappLink } from '../data/site';
+
+// Any photo placed in src/assets/team/ can be referenced by file name in team.ts
+const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/team/*.{jpg,jpeg,png,webp,avif}', {
+  eager: true,
+});
+const photoFor = (file?: string) => {
+  if (!file) return undefined;
+  const key = Object.keys(photos).find((k) => k.endsWith('/' + file));
+  return key ? photos[key].default : undefined;
+};
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter((w) => /^[A-Za-z]/.test(w))
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join('');
+
+const lead = team.find((m) => m.lead) ?? team[0];
+const others = team.filter((m) => m !== lead);
+const leadPhoto = photoFor(lead.photo);
+---
+
+<BaseLayout
+  title="Meet Our Team"
+  description={`Meet the team behind TM Copper Wire and True Master enamel wire, led by ${site.ceo.name}, ${site.ceo.title}.`}
+  breadcrumbs={[{ name: 'Our Team', href: '/team/' }]}
+>
+  <PageHero
+    title="Meet our team"
+    lead="The people behind True Master wire, from the factory floor to your order."
+    crumbs={[{ name: 'Our Team', href: '/team/' }]}
+  />
+
+  <section class="section">
+    <div class="container">
+      <article class="leader">
+        <div class="leader-photo">
+          {
+            leadPhoto ? (
+              <Image src={leadPhoto} widths={[240, 360, 480]} sizes="240px" alt={`${lead.name}, ${lead.role}`} />
+            ) : (
+              <span class="monogram" aria-hidden="true">
+                {initials(lead.name)}
+              </span>
+            )
+          }
+        </div>
+        <div>
+          <h2>{lead.name}</h2>
+          <p class="leader-role">{lead.role}</p>
+          <p class="leader-bio">{lead.bio}</p>
+          <div class="btn-row">
+            <a class="btn btn-wa" href={whatsappLink()} target="_blank" rel="noopener">
+              <Icon name="whatsapp" /> WhatsApp
+            </a>
+            <a class="btn btn-outline" href={`mailto:${site.email}`}>
+              <Icon name="mail" />
+              {site.email}
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <h2 class="team-heading">The team</h2>
+      <ul class="team">
+        {
+          others.map((m) => {
+            const photo = photoFor(m.photo);
+            return (
+              <li>
+                <div class="avatar">
+                  {photo ? (
+                    <Image src={photo} widths={[96, 192]} sizes="96px" alt={m.name} />
+                  ) : (
+                    <span aria-hidden="true">{initials(m.name)}</span>
+                  )}
+                </div>
+                <h3>{m.name}</h3>
+                <p class="role">{m.role}</p>
+                <p>{m.bio}</p>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand title="Talk to the team" text={`Call or WhatsApp ${site.phone.display} for rates, sizes and orders.`} />
+</BaseLayout>
+
+<style>
+  .leader {
+    display: grid;
+    gap: 28px;
+    align-items: center;
+    padding-bottom: clamp(40px, 2.5rem + 2vw, 72px);
+    border-bottom: 1px solid var(--line);
+  }
+  @media (min-width: 760px) {
+    .leader {
+      grid-template-columns: 240px 1fr;
+      gap: 48px;
+    }
+  }
+  .leader-photo {
+    width: 200px;
+    aspect-ratio: 1;
+  }
+  @media (min-width: 760px) {
+    .leader-photo {
+      width: 240px;
+    }
+  }
+  .leader-photo :global(img),
+  .monogram {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .monogram {
+    display: grid;
+    place-items: center;
+    background: var(--dark);
+    color: var(--copper-light);
+    font-size: 4.5rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    box-shadow: inset 0 0 0 6px var(--dark-2), inset 0 0 0 8px var(--copper);
+  }
+  .leader-role {
+    margin: 0 0 16px;
+    font-weight: 600;
+    font-size: 1.125rem;
+    color: var(--copper-text);
+  }
+  .leader h2 {
+    margin-bottom: 4px;
+  }
+  .leader-bio {
+    font-size: 1.125rem;
+    max-width: 640px;
+    margin-bottom: 24px;
+  }
+  .team-heading {
+    margin-top: clamp(40px, 2.5rem + 2vw, 72px);
+    margin-bottom: 28px;
+  }
+  .team {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 32px;
+  }
+  @media (min-width: 720px) {
+    .team {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 40px;
+    }
+  }
+  .avatar {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 16px;
+  }
+  .avatar :global(img),
+  .avatar span {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .avatar span {
+    display: grid;
+    place-items: center;
+    background: var(--copper-tint);
+    color: var(--copper-text);
+    font-weight: 700;
+    font-size: 1.4rem;
+  }
+  .team h3 {
+    margin-bottom: 2px;
+  }
+  .team .role {
+    margin: 0 0 10px;
+    color: var(--copper-text);
+    font-weight: 550;
+  }
+  .team p:last-child {
+    margin: 0;
+  }
+</style>

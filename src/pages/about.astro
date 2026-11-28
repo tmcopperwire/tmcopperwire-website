@@ -1,0 +1,162 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import brandImage from '../assets/brand/true-master-brand.jpg';
+import { site } from '../data/site';
+---
+
+<BaseLayout
+  title="About Us"
+  description="TM Copper Wire makes True Master super enamelled copper winding wire in Gujranwala and supplies Class B, H and C insulating varnish to workshops and dealers."
+  breadcrumbs={[{ name: 'About Us', href: '/about/' }]}
+>
+  <PageHero
+    title="About TM Copper Wire"
+    lead="We make True Master super enamelled copper winding wire in Gujranwala, and supply insulating varnish to the people who wind and repair electrical machines."
+    crumbs={[{ name: 'About Us', href: '/about/' }]}
+  />
+
+  <section class="section">
+    <div class="container grid-2 wide-left">
+      <div class="prose">
+        <h2>Who we are</h2>
+        <p>
+          TM Copper Wire is the company behind <b>True Master Enamel Wire</b>. From our factory on Kacha Khiali Road,
+          Gujranwala, we produce enamelled copper winding wire in SWG sizes and supply Class B, H and C insulating
+          varnish{site.founded ? `, and have done so since ${site.founded}` : ''}.
+        </p>
+        <p>
+          Our customers wind and repair electrical machines every day: motor rewinding shops, fan and water pump
+          makers, UPS and stabilizer builders, transformer workshops and the dealers who supply them. They need wire
+          that is the right size, winds smoothly and lasts in service. That is the wire we set out to make.
+        </p>
+        <p>
+          The brand line on every coil, <b>"{site.tagline}"</b>, is the standard we hold ourselves to: pure copper,
+          the size printed on the label and a clean, even enamel finish.
+        </p>
+        <p>
+          The company is led by <b>{site.ceo.name}</b>, {site.ceo.title}.{' '}
+          <a href="/team/">Meet our team</a>.
+        </p>
+      </div>
+      <div class="brand-art">
+        <Image
+          src={brandImage}
+          widths={[320, 480, 640]}
+          sizes="(min-width: 900px) 440px, 90vw"
+          formats={['avif', 'webp']}
+          alt="True Master enamel wire emblem surrounded by copper wire"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="container">
+      <div class="section-head">
+        <h2>How our wire is made</h2>
+        <p>From copper rod to a finished, labelled coil.</p>
+      </div>
+      <ol class="steps" style="--steps:3">
+        <li>
+          <h3>Copper rod</h3>
+          <p>We start with 99.9% pure copper rod. Purity decides how well the wire carries current.</p>
+        </li>
+        <li>
+          <h3>Wire drawing</h3>
+          <p>The rod is pulled through a series of dies, step by step, down to the exact SWG diameter.</p>
+        </li>
+        <li>
+          <h3>Annealing</h3>
+          <p>The drawn wire is heated to soften it, so it bends into slots and around formers without cracking.</p>
+        </li>
+        <li>
+          <h3>Enamelling</h3>
+          <p>Thin layers of enamel are applied and cured in an oven, pass after pass, to build an even insulating coat.</p>
+        </li>
+        <li>
+          <h3>Checking</h3>
+          <p>Diameter, coating and surface finish are inspected before the wire is released.</p>
+        </li>
+        <li>
+          <h3>Spooling and packing</h3>
+          <p>The wire is wound into coils of about 10 to 12 kg and labelled with its size.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>What you can expect from us</h2>
+      </div>
+      <dl class="promises">
+        <div>
+          <dt>The size on the label</dt>
+          <dd>Every coil is labelled with its SWG so you wind with the size you asked for.</dd>
+        </div>
+        <div>
+          <dt>Pure copper</dt>
+          <dd>99.9% pure copper conductor for good conductivity and cooler running windings.</dd>
+        </div>
+        <div>
+          <dt>Direct contact</dt>
+          <dd>Call or WhatsApp {site.phone.display} and speak with the people who make the wire.</dd>
+        </div>
+        <div>
+          <dt>Trade quantities</dt>
+          <dd>Single coils for workshops and bulk supply for dealers and manufacturers.</dd>
+        </div>
+      </dl>
+      <div class="btn-row more">
+        <a class="btn btn-primary" href="/products/">Our products <Icon name="arrow" /></a>
+        <a class="btn btn-outline" href="/contact/">Visit or contact us</a>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .brand-art :global(img) {
+    width: 100%;
+    max-width: 460px;
+    margin-inline: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+  }
+  .promises {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 760px) {
+    .promises {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 48px;
+    }
+  }
+  .promises div {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .promises dt {
+    font-weight: 700;
+    font-size: 1.125rem;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .promises dd {
+    margin: 0;
+  }
+  .more {
+    margin-top: 32px;
+  }
+</style>

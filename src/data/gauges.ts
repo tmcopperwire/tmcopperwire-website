@@ -12,15 +12,15 @@
 
 export type AppId = 'fan' | 'motor' | 'pump' | 'ups' | 'welding' | 'transformer' | 'appliance' | 'coil';
 
-export const applications: { id: AppId; label: string; short: string; detail: string }[] = [
-  { id: 'fan', label: 'Fans', short: 'Ceiling, pedestal and exhaust fans', detail: 'Stator windings for ceiling, pedestal, bracket and exhaust fans.' },
-  { id: 'motor', label: 'Electric motors', short: 'Single and three phase motors', detail: 'Rewinding single-phase and three-phase motors for workshops and industry.' },
-  { id: 'pump', label: 'Water pumps', short: 'Monoblock, submersible and tube-well', detail: 'Monoblock pumps, submersible pumps and tube-well motors.' },
-  { id: 'ups', label: 'UPS & stabilizers', short: 'UPS, inverter and stabilizer windings', detail: 'UPS and inverter transformers, voltage stabilizers and auto-transformers.' },
-  { id: 'welding', label: 'Welding plants', short: 'Welding transformers', detail: 'Heavy current windings for welding plants and transformers.' },
-  { id: 'transformer', label: 'Transformers', short: 'Power, control and small transformers', detail: 'Power, control, charger and adapter transformers and chokes.' },
-  { id: 'appliance', label: 'Appliances & tools', short: 'Washing machines, mixers, drills', detail: 'Washing machine, air cooler, mixer and juicer motors, drill and grinder armatures.' },
-  { id: 'coil', label: 'Coils & relays', short: 'Relays, contactors, solenoids', detail: 'Relay, contactor and solenoid valve coils and fine instrument windings.' },
+export const applications: { id: AppId; label: string; short: string; detail: string; varnish: string }[] = [
+  { id: 'fan', label: 'Fans', short: 'Ceiling, pedestal and exhaust fans', detail: 'Stator windings for ceiling, pedestal, bracket and exhaust fans.', varnish: 'B' },
+  { id: 'motor', label: 'Electric motors', short: 'Single and three phase motors', detail: 'Rewinding single-phase and three-phase motors for workshops and industry.', varnish: 'H' },
+  { id: 'pump', label: 'Water pumps', short: 'Monoblock, submersible and tube-well', detail: 'Monoblock pumps, submersible pumps and tube-well motors.', varnish: 'H' },
+  { id: 'ups', label: 'UPS & stabilizers', short: 'UPS, inverter and stabilizer windings', detail: 'UPS and inverter transformers, voltage stabilizers and auto-transformers.', varnish: 'B or H' },
+  { id: 'welding', label: 'Welding plants', short: 'Welding transformers', detail: 'Heavy current windings for welding plants and transformers.', varnish: 'H' },
+  { id: 'transformer', label: 'Transformers', short: 'Power, control and small transformers', detail: 'Power, control, charger and adapter transformers and chokes.', varnish: 'B or H' },
+  { id: 'appliance', label: 'Appliances & tools', short: 'Washing machines, mixers, drills', detail: 'Washing machine, air cooler, mixer and juicer motors, drill and grinder armatures.', varnish: 'B' },
+  { id: 'coil', label: 'Coils & relays', short: 'Relays, contactors, solenoids', detail: 'Relay, contactor and solenoid valve coils and fine instrument windings.', varnish: 'B' },
 ];
 
 /** The sizes we make regularly. Others are made to order. */

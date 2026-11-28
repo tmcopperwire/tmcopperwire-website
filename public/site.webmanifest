@@ -1,0 +1,14 @@
+{
+  "name": "TM Copper Wire",
+  "short_name": "TM Wire",
+  "description": "True Master super enamelled copper winding wire and insulating varnish, Gujranwala.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#ffffff",
+  "theme_color": "#1a110c",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

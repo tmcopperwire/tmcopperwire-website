@@ -1,0 +1,120 @@
+---
+/**
+ * Temperature scale showing the maximum working temperature of each
+ * varnish class. Positions come from varnishes.ts (maxTemp).
+ */
+import { varnishes } from '../data/varnishes';
+
+const MIN = 100;
+const MAX = 250;
+const pos = (t: number) => ((Math.min(t, MAX) - MIN) / (MAX - MIN)) * 100;
+const ticks = [100, 150, 200, 250];
+---
+
+<figure class="vscale">
+  <div class="vscale-track" aria-hidden="true">
+    {
+      varnishes.map((v) => (
+        <div class="vscale-mark" style={`left:${pos(v.maxTemp)}%; --c:${v.color}`}>
+          <span class="vscale-label">
+            <b>Class {v.classLetter}</b>
+            <span>{v.tempLabel}</span>
+          </span>
+          <span class="vscale-pin" />
+        </div>
+      ))
+    }
+    <div class="vscale-bar"></div>
+    <div class="vscale-ticks">
+      {
+        ticks.map((t) => (
+          <span style={`left:${pos(t)}%`}>{t} °C</span>
+        ))
+      }
+    </div>
+  </div>
+  <figcaption class="visually-hidden">
+    Maximum working temperature:
+    {varnishes.map((v) => `Class ${v.classLetter} ${v.tempLabel}`).join(', ')}.
+  </figcaption>
+</figure>
+
+<style>
+  .vscale {
+    margin: 0;
+    padding: 0 8px;
+  }
+  .vscale-track {
+    position: relative;
+    padding-top: 64px;
+    padding-bottom: 32px;
+  }
+  .vscale-bar {
+    height: 14px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f6e6d9 0%, #e8a06a 35%, #b5521f 70%, #7a2410 100%);
+  }
+  .vscale-mark {
+    position: absolute;
+    top: 0;
+    bottom: 32px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .vscale-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.2;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .vscale-label b {
+    color: var(--ink);
+    font-size: 1rem;
+  }
+  .vscale-pin {
+    flex: 1;
+    width: 3px;
+    margin-top: 6px;
+    background: var(--c);
+    border-radius: 2px;
+    position: relative;
+  }
+  .vscale-pin::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--c);
+    border: 3px solid #fff;
+    transform: translateX(-50%);
+    box-shadow: 0 0 0 1px rgb(28 20 16 / 15%);
+  }
+  .vscale-ticks {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 24px;
+  }
+  .vscale-ticks span {
+    position: absolute;
+    transform: translateX(-50%);
+    font-size: 0.8125rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .vscale-ticks span:first-child {
+    transform: none;
+  }
+  .vscale-ticks span:last-child {
+    transform: translateX(-100%);
+  }
+</style>

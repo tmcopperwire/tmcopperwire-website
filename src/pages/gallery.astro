@@ -1,0 +1,238 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Illustration from '../components/Illustration.astro';
+import CtaBand from '../components/CtaBand.astro';
+import brandImage from '../assets/brand/true-master-brand.jpg';
+import { illustrations, minPhotos, captionFromFile } from '../data/gallery';
+
+// Every image dropped into src/assets/gallery/ shows up here automatically.
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/gallery/*.{jpg,jpeg,png,webp,avif}', {
+  eager: true,
+});
+const photos = await Promise.all(
+  Object.keys(files)
+    .sort()
+    .map(async (path) => {
+      const src = files[path].default;
+      // A large but compressed version for the enlarged view
+      const full = await getImage({ src, width: Math.min(src.width, 1600), format: 'webp' });
+      return { src, full: full.src, caption: captionFromFile(path) };
+    }),
+);
+
+const showIllustrations = photos.length < minPhotos;
+---
+
+<BaseLayout
+  title="Gallery"
+  description="Pictures of True Master enamelled copper winding wire, coils, windings and insulating varnish from TM Copper Wire, Gujranwala."
+  breadcrumbs={[{ name: 'Gallery', href: '/gallery/' }]}
+>
+  <PageHero
+    title="Gallery"
+    lead={showIllustrations
+      ? 'Our wire, coils and varnish. Factory photos are being added; until then, these drawings show what we make.'
+      : 'Our factory, wire and varnish.'}
+    crumbs={[{ name: 'Gallery', href: '/gallery/' }]}
+  />
+
+  <section class="section">
+    <div class="container">
+      <ul class="gallery" data-gallery>
+        {
+          photos.map((p, i) => (
+            <li>
+              <button type="button" class="tile" data-full={p.full} data-caption={p.caption}>
+                <Image
+                  src={p.src}
+                  widths={[400, 700, 1000]}
+                  sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw"
+                  alt={p.caption}
+                  loading={i < 3 ? 'eager' : 'lazy'}
+                />
+                <span class="caption">{p.caption}</span>
+              </button>
+            </li>
+          ))
+        }
+        <li>
+          <button type="button" class="tile" data-caption="True Master brand artwork">
+            <Image
+              src={brandImage}
+              widths={[400, 700]}
+              sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw"
+              formats={['avif', 'webp']}
+              alt="True Master brand artwork: the TM emblem inside a ring of copper wire"
+            />
+            <span class="caption">True Master brand artwork</span>
+          </button>
+        </li>
+        {
+          showIllustrations &&
+            illustrations.map((it) => (
+              <li>
+                <button type="button" class="tile tile-art" data-caption={it.caption}>
+                  <Illustration name={it.name} title={it.caption} />
+                  <span class="caption">
+                    {it.caption}
+                    <small>Illustration</small>
+                  </span>
+                </button>
+              </li>
+            ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <dialog class="lightbox" aria-label="Enlarged picture">
+    <form method="dialog">
+      <button class="lb-close" aria-label="Close">×</button>
+    </form>
+    <div class="lb-body"></div>
+    <p class="lb-caption"></p>
+  </dialog>
+
+  <CtaBand />
+</BaseLayout>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('.lightbox');
+  const body = dialog?.querySelector<HTMLElement>('.lb-body');
+  const cap = dialog?.querySelector<HTMLElement>('.lb-caption');
+  document.querySelector('[data-gallery]')?.addEventListener('click', (e) => {
+    const tile = (e.target as HTMLElement).closest<HTMLButtonElement>('.tile');
+    if (!tile || !dialog || !body || !cap) return;
+    body.innerHTML = '';
+    const full = tile.dataset.full;
+    if (full) {
+      const img = document.createElement('img');
+      img.src = full;
+      img.alt = tile.dataset.caption || '';
+      body.appendChild(img);
+    } else {
+      const media = tile.querySelector('img, svg');
+      if (media) {
+        const clone = media.cloneNode(true) as HTMLElement;
+        clone.removeAttribute('sizes');
+        clone.removeAttribute('loading');
+        body.appendChild(clone);
+      }
+    }
+    cap.textContent = tile.dataset.caption || '';
+    dialog.showModal();
+  });
+  dialog?.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+</script>
+
+<style>
+  .gallery {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 560px) {
+    .gallery {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 960px) {
+    .gallery {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+  }
+  .tile {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: #fff;
+    text-align: left;
+    font: inherit;
+    cursor: zoom-in;
+  }
+  .tile :global(img),
+  .tile :global(svg) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+  .tile-art :global(svg) {
+    background: var(--bg-soft);
+    padding: 8px;
+  }
+  .tile:hover :global(img),
+  .tile:hover :global(svg) {
+    transform: scale(1.02);
+  }
+  .caption {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    font-weight: 550;
+    color: var(--ink);
+    border-top: 1px solid var(--line);
+    position: relative;
+    background: #fff;
+  }
+  .caption small {
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+  .lightbox {
+    width: min(960px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: #fff;
+    overflow: auto;
+  }
+  .lightbox::backdrop {
+    background: rgb(20 12 8 / 82%);
+  }
+  .lb-body :global(img),
+  .lb-body :global(svg) {
+    width: 100%;
+    height: auto;
+    max-height: calc(100vh - 140px);
+    object-fit: contain;
+    background: var(--bg-soft);
+  }
+  .lb-caption {
+    margin: 0;
+    padding: 14px 20px 18px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .lb-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 0;
+    background: rgb(255 255 255 / 92%);
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--ink);
+    z-index: 1;
+  }
+</style>

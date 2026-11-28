@@ -477,10 +477,10 @@ address {
   margin: 0;
   padding: 0;
 }
-.mobile-menu > ul > li {
+.mobile-menu nav > ul > li {
   border-bottom: 1px solid var(--line);
 }
-.mobile-menu a {
+.mobile-menu nav a {
   display: block;
   padding: 16px 4px;
   font-size: 1.25rem;
@@ -488,10 +488,10 @@ address {
   color: var(--ink);
   text-decoration: none;
 }
-.mobile-menu a[aria-current='page'] {
+.mobile-menu nav a[aria-current='page'] {
   color: var(--copper-text);
 }
-.mobile-menu .sub a {
+.mobile-menu nav .sub a {
   padding: 10px 4px 10px 20px;
   font-size: 1.0625rem;
   font-weight: 500;
@@ -587,6 +587,7 @@ body {
 /* ── Footer ────────────────────────────────────────────────── */
 .site-footer {
   background: var(--dark);
+  border-top: 1px solid var(--dark-line);
   color: var(--on-dark-muted);
   padding-top: clamp(48px, 3rem + 2vw, 80px);
   font-size: 0.98rem;
@@ -788,7 +789,7 @@ body {
 
 /* ── CTA band ──────────────────────────────────────────────── */
 .cta-band {
-  background: var(--dark);
+  background: var(--dark-2);
   color: var(--on-dark-muted);
   padding-block: clamp(48px, 3rem + 2vw, 80px);
 }
@@ -809,4 +810,43 @@ body {
   .cta-band .inner {
     grid-template-columns: 1fr auto;
   }
+}
+
+/* ── Numbered steps (real sequences only) ──────────────────── */
+.steps {
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 28px;
+}
+@media (min-width: 720px) {
+  .steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1100px) {
+  .steps {
+    grid-template-columns: repeat(var(--steps, 4), 1fr);
+  }
+}
+.steps li {
+  counter-increment: step;
+  border-top: 2px solid var(--ink);
+  padding-top: 16px;
+}
+.steps li::before {
+  content: counter(step);
+  display: block;
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--copper);
+  margin-bottom: 6px;
+}
+.steps h3 {
+  margin-bottom: 6px;
+}
+.steps p {
+  margin: 0;
 }

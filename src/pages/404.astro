@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+
+<BaseLayout title="Page not found" description="This page does not exist on tmcopperwire.com." noindex>
+  <section class="section">
+    <div class="container">
+      <div class="nf">
+        <h1>Page not found</h1>
+        <p class="lead">The link may be old or typed wrongly. These pages might help:</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="/">Home <Icon name="arrow" /></a>
+          <a class="btn btn-outline" href="/products/enamelled-copper-wire/#gauges">Wire gauge table</a>
+          <a class="btn btn-outline" href="/products/insulating-varnish/">Insulating varnish</a>
+          <a class="btn btn-outline" href="/contact/">Contact</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf {
+    max-width: 760px;
+    min-height: 40vh;
+  }
+  .nf .btn-row {
+    margin-top: 24px;
+  }
+</style>

@@ -1,0 +1,274 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import Illustration from '../../components/Illustration.astro';
+import VarnishScale from '../../components/VarnishScale.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { whatsappLink } from '../../data/site';
+import { varnishes, varnishBenefits } from '../../data/varnishes';
+import { varnishFaqs } from '../../data/faqs';
+import { faqSchema } from '../../data/schema';
+---
+
+<BaseLayout
+  title="Insulating Varnish: Class B, H and C"
+  description="Class B (130 °C), Class H (180 °C) and Class C (above 180 °C) insulating varnish for fan, motor, pump and transformer windings. TM Copper Wire, Gujranwala."
+  breadcrumbs={[
+    { name: 'Products', href: '/products/' },
+    { name: 'Insulating Varnish', href: '/products/insulating-varnish/' },
+  ]}
+  schema={[faqSchema(varnishFaqs)]}
+>
+  <PageHero
+    title="Insulating varnish: Class B, H and C"
+    lead="Impregnating varnish for rewound motors, fans, pumps and transformers. It locks the winding together, seals it from moisture and dust, and helps it run cooler."
+    crumbs={[
+      { name: 'Products', href: '/products/' },
+      { name: 'Insulating Varnish', href: '/products/insulating-varnish/' },
+    ]}
+  >
+    <div class="btn-row hero-btns">
+      <a class="btn btn-primary" href="#grades">Compare grades <Icon name="arrow" /></a>
+      <a class="btn btn-wa" href={whatsappLink('Assalam o Alaikum, please share the rate for insulating varnish. Class (B / H / C) and quantity: ')} target="_blank" rel="noopener">
+        <Icon name="whatsapp" /> Ask for a rate
+      </a>
+    </div>
+  </PageHero>
+
+  <!-- What it does -->
+  <section class="section">
+    <div class="container grid-2 wide-left">
+      <div>
+        <h2>What does varnish do?</h2>
+        <p class="lead">
+          After a motor or transformer is rewound, the coil is soaked in varnish and dried. The varnish fills every gap
+          between the wires and sets hard.
+        </p>
+        <dl class="benefits">
+          {
+            varnishBenefits.map((b) => (
+              <div>
+                <dt>
+                  <Icon name="check" />
+                  {b.title}
+                </dt>
+                <dd>{b.text}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <div class="cans-art">
+        <Illustration name="varnish" title="Class B, H and C insulating varnish tins" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Grades -->
+  <section class="section section-soft" id="grades">
+    <div class="container">
+      <div class="section-head">
+        <h2>Choose by working temperature</h2>
+        <p>
+          Each class is rated for the highest temperature the winding can reach in normal use. A higher class can
+          always replace a lower one.
+        </p>
+      </div>
+      <div class="scale-wrap">
+        <VarnishScale />
+      </div>
+
+      <div class="grades">
+        {
+          varnishes.map((v) => (
+            <article class="grade" id={v.id} style={`--c:${v.color}`}>
+              <header>
+                <span class="grade-letter" aria-hidden="true">
+                  {v.classLetter}
+                </span>
+                <div>
+                  <h3>{v.name}</h3>
+                  <p class="grade-temp">Thermal class {v.classLetter}, {v.tempLabel}</p>
+                </div>
+              </header>
+              <p>{v.summary}</p>
+              <h4>Best for</h4>
+              <ul class="check-list">
+                {v.uses.map((u) => (
+                  <li>
+                    <Icon name="check" />
+                    {u}
+                  </li>
+                ))}
+              </ul>
+              <p class="choose">
+                <b>Choose it when:</b> {v.chooseWhen}
+              </p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- How to apply -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>How to apply insulating varnish</h2>
+        <p>The usual dip method used in rewinding workshops. Always follow the drying instructions on the container.</p>
+      </div>
+      <ol class="steps" style="--steps:5">
+        <li>
+          <h3>Clean and dry</h3>
+          <p>Clean the finished winding and warm it in an oven or with a heater to drive out moisture.</p>
+        </li>
+        <li>
+          <h3>Dip or pour</h3>
+          <p>Dip the stator or coil in varnish, or pour it slowly over the winding until no more bubbles come out.</p>
+        </li>
+        <li>
+          <h3>Drain</h3>
+          <p>Let the extra varnish drip off and wipe the core, shaft fit and other surfaces that should stay clean.</p>
+        </li>
+        <li>
+          <h3>Dry or bake</h3>
+          <p>Air dry or bake for the time and temperature given on the container until the varnish is hard.</p>
+        </li>
+        <li>
+          <h3>Test</h3>
+          <p>Check insulation resistance with a megger before putting the machine back into service.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section section-soft">
+    <div class="container narrow">
+      <h2>Questions about varnish</h2>
+      <div class="faq">
+        {
+          varnishFaqs.map((f) => (
+            <details>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand
+    title="Not sure which class you need?"
+    text="Tell us the machine, its rating and where it works. We will suggest the right varnish grade and quantity."
+  />
+</BaseLayout>
+
+<style>
+  .hero-btns {
+    margin-top: 24px;
+  }
+  .narrow {
+    max-width: 880px;
+  }
+  .cans-art {
+    background: var(--bg-soft);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+  }
+  .benefits {
+    display: grid;
+    gap: 18px;
+    margin: 28px 0 0;
+  }
+  @media (min-width: 640px) {
+    .benefits {
+      grid-template-columns: 1fr 1fr;
+      gap: 22px 32px;
+    }
+  }
+  .benefits dt {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-weight: 650;
+    color: var(--ink);
+  }
+  .benefits dt :global(svg) {
+    color: var(--copper);
+    flex: none;
+  }
+  .benefits dd {
+    margin: 4px 0 0 34px;
+    color: var(--text);
+  }
+  .scale-wrap {
+    max-width: 760px;
+    margin-bottom: 40px;
+  }
+  .grades {
+    display: grid;
+    gap: 20px;
+  }
+  @media (min-width: 960px) {
+    .grades {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .grade {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: clamp(20px, 1rem + 1vw, 28px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .grade header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .grade-letter {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--c);
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.5rem;
+  }
+  .grade h3 {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+  .grade-temp {
+    margin: 2px 0 0;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .grade p {
+    margin: 0;
+  }
+  .grade h4 {
+    margin: 4px 0 0;
+    font-size: 0.9375rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .grade .choose {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 0.98rem;
+  }
+  .grade .choose b {
+    color: var(--ink);
+  }
+</style>

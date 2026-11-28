@@ -67,7 +67,61 @@ Watch progress in the **Actions** tab. Green tick = live. Red cross = the build 
 
 ---
 
-## 3. Run it on your computer (optional)
+## 3. Where to change things
+
+Most edits are in **`src/data/`**. Each file has notes at the top explaining what to change.
+
+| I want to change…                                   | Edit this file                         |
+| --------------------------------------------------- | -------------------------------------- |
+| Phone, WhatsApp, email, address, map, opening hours | `src/data/site.ts`                     |
+| Facebook / Instagram / YouTube / TikTok links       | `src/data/site.ts` → `social`          |
+| Turn the Tawk.to live chat on or off                | `src/data/site.ts` → `tawk.enabled`    |
+| Wire sizes and their uses (gauge table)             | `src/data/gauges.ts`                   |
+| Regular stock range (shown as "Regular")            | `src/data/gauges.ts` → `regularRange`  |
+| Varnish grades text                                 | `src/data/varnishes.ts`                |
+| Team members                                        | `src/data/team.ts`                     |
+| FAQs on the product pages                           | `src/data/faqs.ts`                     |
+| Page text and layout                                | `src/pages/*.astro`                    |
+| Colours and fonts                                   | `src/styles/global.css` (top of file)  |
+
+**Photos**
+
+- **Gallery:** drop `.jpg` / `.png` / `.webp` files into `src/assets/gallery/`. They show up automatically and are resized and compressed during the build. The file name becomes the caption (`01-factory-front.jpg` → "Factory front"). Once there are 6 or more photos, the placeholder drawings disappear.
+- **Team photos:** put the photo in `src/assets/team/` and write its file name in `src/data/team.ts` (`photo: 'hafiz-usman.jpg'`).
+- **Social share image** (shown when the link is shared on WhatsApp/Facebook): `public/og-image.jpg`, 1200 × 630 px.
+
+**Pages and addresses**
+
+| Page                  | URL                                   | File                                         |
+| --------------------- | ------------------------------------- | -------------------------------------------- |
+| Home                  | `/`                                   | `src/pages/index.astro`                      |
+| About Us              | `/about/`                             | `src/pages/about.astro`                      |
+| Meet our team         | `/team/`                              | `src/pages/team.astro`                       |
+| Products              | `/products/`                          | `src/pages/products/index.astro`             |
+| Enamelled Copper Wire | `/products/enamelled-copper-wire/`    | `src/pages/products/enamelled-copper-wire.astro` |
+| Insulating Varnish    | `/products/insulating-varnish/`       | `src/pages/products/insulating-varnish.astro` |
+| Gallery               | `/gallery/`                           | `src/pages/gallery.astro`                    |
+| Contact               | `/contact/`                           | `src/pages/contact.astro`                    |
+
+---
+
+## 4. Speed and SEO (already built in)
+
+- Static HTML with styles inlined, one self-hosted font (35 KB), almost no JavaScript. Lighthouse mobile scores 99–100 on every page.
+- Images are converted to AVIF/WebP in several sizes automatically.
+- The Tawk.to chat (~300 KB) and Google Map (~500 KB) load only when needed, so they don't slow the first view.
+- Each page has its own title, description, canonical URL and social preview tags.
+- `sitemap-index.xml` and `robots.txt` are generated on every build.
+- Google structured data: LocalBusiness (name, phone, address, map), WebSite, breadcrumbs and FAQs.
+
+**After the site is live:**
+
+1. Add `https://tmcopperwire.com` to [Google Search Console](https://search.google.com/search-console) (Domain property, verify with a DNS TXT record) and submit `https://tmcopperwire.com/sitemap-index.xml`.
+2. In the Google Business Profile, set the **Website** field to `https://tmcopperwire.com`.
+
+---
+
+## 5. Run it on your computer (optional)
 
 Needs Node.js 22.23 or newer (`.nvmrc` pins 24).
 
