@@ -1,0 +1,50 @@
+# ─────────────────────────────────────────────────────────────
+#  CI/CD: every push to `main` builds the site and publishes it
+#  to GitHub Pages (https://tmcopperwire.com) in about 1 to 2 minutes.
+#  Pull requests are built (to catch errors) but not published.
+# ─────────────────────────────────────────────────────────────
+name: Build & Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # Lets you re-run a deploy by hand from the Actions tab.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only one deployment at a time; a newer push waits for the running one.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Install, build and upload
+        uses: withastro/action@v6
+        with:
+          node-version: 24
+
+  deploy:
+    name: Publish to GitHub Pages
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5

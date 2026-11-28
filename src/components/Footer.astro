@@ -1,0 +1,98 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site, nav, whatsappLink, fullAddress } from '../data/site';
+
+const year = new Date().getFullYear();
+const socials = Object.entries(site.social).filter(([, url]) => Boolean(url));
+const products = nav.find((n) => n.children)?.children ?? [];
+const pages = nav.filter((n) => !n.children);
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <Logo size={52} />
+          <div>
+            <strong>{site.name}</strong>
+            <span>{site.brand}</span>
+          </div>
+        </div>
+        <p>
+          Super enamelled copper winding wire and insulating varnish from Gujranwala, for motor, fan, pump and
+          transformer work.
+        </p>
+        {
+          socials.length > 0 && (
+            <div class="social">
+              {socials.map(([name, url]) => (
+                <a href={url} target="_blank" rel="noopener" aria-label={name}>
+                  <Icon name={name} />
+                </a>
+              ))}
+            </div>
+          )
+        }
+      </div>
+
+      <nav aria-label="Footer">
+        <h2>Pages</h2>
+        <ul>
+          {
+            pages.map((p) => (
+              <li>
+                <a href={p.href}>{p.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div>
+        <h2>Products</h2>
+        <ul>
+          <li><a href="/products/">All products</a></li>
+          {
+            products.map((p) => (
+              <li>
+                <a href={p.href}>{p.label}</a>
+              </li>
+            ))
+          }
+          <li><a href="/products/enamelled-copper-wire/#gauges">Wire gauge table</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2>Contact</h2>
+        <ul class="footer-contact">
+          <li>
+            <Icon name="pin" />
+            <address>
+              <a href={site.maps.shareUrl} target="_blank" rel="noopener">{fullAddress}</a>
+            </address>
+          </li>
+          <li>
+            <Icon name="phone" />
+            <a href={site.phone.href}>{site.phone.display}</a>
+          </li>
+          <li>
+            <Icon name="whatsapp" />
+            <a href={whatsappLink()} target="_blank" rel="noopener">WhatsApp {site.phone.display}</a>
+          </li>
+          <li>
+            <Icon name="mail" />
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© {year} {site.name}. All rights reserved.</span>
+      <span>{site.brand}: {site.tagline}</span>
+    </div>
+  </div>
+</footer>

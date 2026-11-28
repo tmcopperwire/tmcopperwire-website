@@ -1,0 +1,31 @@
+---
+import Icon from './Icon.astro';
+import { site, whatsappLink } from '../data/site';
+
+interface Props {
+  title?: string;
+  text?: string;
+}
+const {
+  title = 'Need a rate or not sure which size?',
+  text = 'Send us the gauge, quantity or a photo of the motor nameplate on WhatsApp. We reply with today\'s rate and the right wire or varnish for the job.',
+} = Astro.props;
+---
+
+<section class="cta-band">
+  <div class="container inner">
+    <div>
+      <h2>{title}</h2>
+      <p>{text}</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn-wa" href={whatsappLink()} target="_blank" rel="noopener">
+        <Icon name="whatsapp" /> WhatsApp us
+      </a>
+      <a class="btn btn-primary" href={site.phone.href}>
+        <Icon name="phone" />
+        {site.phone.display}
+      </a>
+    </div>
+  </div>
+</section>

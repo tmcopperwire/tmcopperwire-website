@@ -1,0 +1,16 @@
+---
+/** Sticky Call / WhatsApp bar on phones and small tablets. */
+import Icon from './Icon.astro';
+import { site, whatsappLink } from '../data/site';
+---
+
+<div class="action-bar" role="region" aria-label="Quick contact">
+  <a class="btn btn-primary" href={site.phone.href}>
+    <Icon name="phone" />
+    Call now
+  </a>
+  <a class="btn btn-wa" href={whatsappLink()} target="_blank" rel="noopener">
+    <Icon name="whatsapp" />
+    WhatsApp
+  </a>
+</div>

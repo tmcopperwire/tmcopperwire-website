@@ -1,0 +1,33 @@
+---
+/** Title band at the top of inner pages, with visible breadcrumbs. */
+interface Props {
+  title: string;
+  lead?: string;
+  crumbs?: { name: string; href: string }[];
+}
+const { title, lead, crumbs = [] } = Astro.props;
+const trail = [{ name: 'Home', href: '/' }, ...crumbs];
+---
+
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        {
+          trail.map((c, i) => (
+            <li>
+              {i === trail.length - 1 ? (
+                <span aria-current="page">{c.name}</span>
+              ) : (
+                <a href={c.href}>{c.name}</a>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+    <h1>{title}</h1>
+    {lead && <p class="lead">{lead}</p>}
+    <slot />
+  </div>
+</section>

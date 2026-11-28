@@ -1,0 +1,138 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site, nav, whatsappLink } from '../data/site';
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path === href;
+const inSection = (href: string) => href !== '/' && path.startsWith(href) && path !== href;
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label={`${site.name} home`}>
+      <Logo size={44} />
+      <span class="brand-text">
+        <span class="brand-name">{site.name}</span>
+        <span class="brand-sub">{site.brand}</span>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="Main">
+      <ul>
+        {
+          nav.map((item) =>
+            item.children ? (
+              <li class="has-sub">
+                <a
+                  href={item.href}
+                  aria-current={isCurrent(item.href) ? 'page' : undefined}
+                  class={inSection(item.href) ? 'is-section' : undefined}
+                >
+                  {item.label}
+                  <Icon name="chevron" size={14} />
+                </a>
+                <ul class="sub-menu">
+                  {item.children.map((c) => (
+                    <li>
+                      <a href={c.href} aria-current={isCurrent(c.href) ? 'page' : undefined}>
+                        {c.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ) : (
+              <li>
+                <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ),
+          )
+        }
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <a class="btn btn-outline btn-call" href={site.phone.href}>
+        <Icon name="phone" />
+        {site.phone.display}
+      </a>
+      <a class="btn btn-wa" href={whatsappLink()} target="_blank" rel="noopener">
+        <Icon name="whatsapp" />
+        WhatsApp
+      </a>
+    </div>
+
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu">
+      <span class="icon-open"><Icon name="menu" /></span>
+      <span class="icon-close" hidden><Icon name="close" /></span>
+      <span class="menu-label">Menu</span>
+    </button>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu">
+    <nav aria-label="Mobile">
+      <ul>
+        {
+          nav.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+              {item.children && (
+                <ul class="sub">
+                  {item.children.map((c) => (
+                    <li>
+                      <a href={c.href} aria-current={isCurrent(c.href) ? 'page' : undefined}>
+                        {c.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="btn-row">
+      <a class="btn btn-wa" href={whatsappLink()} target="_blank" rel="noopener">
+        <Icon name="whatsapp" /> WhatsApp us
+      </a>
+      <a class="btn btn-primary" href={site.phone.href}>
+        <Icon name="phone" /> Call {site.phone.display}
+      </a>
+      <a class="btn btn-outline" href={`mailto:${site.email}`}>
+        <Icon name="mail" />
+        {site.email}
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+  if (toggle && menu) {
+    const openIcon = toggle.querySelector<HTMLElement>('.icon-open');
+    const closeIcon = toggle.querySelector<HTMLElement>('.icon-close');
+    const label = toggle.querySelector<HTMLElement>('.menu-label');
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      menu.classList.toggle('is-open', open);
+      document.body.classList.toggle('menu-open', open);
+      if (openIcon) openIcon.hidden = open;
+      if (closeIcon) closeIcon.hidden = !open;
+      if (label) label.textContent = open ? 'Close' : 'Menu';
+    };
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    });
+    menu.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) setOpen(false);
+    });
+  }
+</script>

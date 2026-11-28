@@ -1,0 +1,70 @@
+---
+/**
+ * Tawk.to live chat.
+ * The chat script is ~300 KB, so it is loaded only after the visitor
+ * scrolls, taps, moves the mouse or presses a key (or after 8 seconds).
+ * This keeps the first page load fast while the chat bubble still appears.
+ *
+ * Any element with  data-open-chat  opens the chat window when clicked.
+ */
+import { site } from '../data/site';
+const src = site.tawk.src;
+---
+
+{
+  site.tawk.enabled && (
+    <script is:inline define:vars={{ src }}>
+      (function () {
+        var w = window;
+        w.Tawk_API = w.Tawk_API || {};
+        w.Tawk_LoadStart = new Date();
+        // On phones, lift the bubble above the Call / WhatsApp bar at the bottom.
+        w.Tawk_API.customStyle = {
+          visibility: {
+            desktop: { position: 'br', xOffset: 20, yOffset: 20 },
+            mobile: { position: 'br', xOffset: 12, yOffset: 84 },
+          },
+        };
+        var loaded = false;
+        var events = ['scroll', 'pointerdown', 'pointermove', 'keydown', 'touchstart'];
+        function load() {
+          if (loaded) return;
+          loaded = true;
+          events.forEach(function (e) {
+            w.removeEventListener(e, load);
+          });
+          var s1 = document.createElement('script');
+          var s0 = document.getElementsByTagName('script')[0];
+          s1.async = true;
+          s1.src = src;
+          s1.charset = 'UTF-8';
+          s1.setAttribute('crossorigin', '*');
+          s0.parentNode.insertBefore(s1, s0);
+        }
+        events.forEach(function (e) {
+          w.addEventListener(e, load, { once: true, passive: true });
+        });
+        w.addEventListener('load', function () {
+          setTimeout(load, 8000);
+        });
+        w.tmOpenChat = function () {
+          if (w.Tawk_API && typeof w.Tawk_API.maximize === 'function') {
+            w.Tawk_API.maximize();
+          } else {
+            w.Tawk_API.onLoad = function () {
+              w.Tawk_API.maximize();
+            };
+            load();
+          }
+        };
+        document.addEventListener('click', function (e) {
+          var t = e.target && e.target.closest && e.target.closest('[data-open-chat]');
+          if (t) {
+            e.preventDefault();
+            w.tmOpenChat();
+          }
+        });
+      })();
+    </script>
+  )
+}

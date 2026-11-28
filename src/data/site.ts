@@ -1,0 +1,104 @@
+/**
+ * ─────────────────────────────────────────────────────────────
+ *  BUSINESS DETAILS
+ *  Change phone, email, address or chat settings here and the
+ *  whole website (header, footer, contact page, Google data)
+ *  updates automatically on the next push.
+ * ─────────────────────────────────────────────────────────────
+ */
+
+export const site = {
+  name: 'TM Copper Wire',
+  brand: 'True Master Enamel Wire',
+  tagline: 'True Choice of Professionals',
+  url: 'https://tmcopperwire.com',
+  description:
+    'TM Copper Wire makes True Master super enamelled copper winding wire (99.9% pure copper) and supplies Class B, H and C insulating varnish from Gujranwala, Pakistan.',
+
+  // Year the business started, e.g. '2012'. Leave empty to hide it.
+  founded: '',
+
+  ceo: {
+    name: 'Hafiz Usman',
+    title: 'Director & CEO',
+  },
+
+  phone: {
+    display: '+92 324 6054224',
+    href: 'tel:+923246054224',
+  },
+
+  // WhatsApp number in international format, digits only (no + or spaces).
+  whatsapp: {
+    number: '923246054224',
+    message: 'Assalam o Alaikum, I am interested in TM enamelled copper wire. ',
+  },
+
+  email: 'tmcopperwire@gmail.com',
+
+  address: {
+    label: 'Factory',
+    line1: 'Kacha Khiali Road',
+    line2: 'Near Ghonghat Marriage Hall, Gulistan Colony',
+    city: 'Gujranwala',
+    region: 'Punjab',
+    postalCode: '52250',
+    country: 'Pakistan',
+    countryCode: 'PK',
+  },
+
+  maps: {
+    // Link from the Google Maps / Business Profile "Share" button.
+    shareUrl: 'https://share.google/MAaRTtX6zJlLXyNJb',
+    // What the embedded map searches for. Replace with "lat,lng" for a pin-point location.
+    embedQuery: 'Kacha Khiali Road, Gulistan Colony, Gujranwala, Pakistan',
+  },
+
+  // Opening hours shown on the contact page. Leave the list empty to hide them.
+  // Example: { days: 'Monday to Saturday', time: '9:00 am to 7:00 pm' }
+  hours: [] as { days: string; time: string }[],
+
+  // Paste full profile links to show icons in the footer. Empty ones are hidden.
+  social: {
+    facebook: '',
+    instagram: '',
+    youtube: '',
+    tiktok: '',
+    linkedin: '',
+  },
+
+  // Tawk.to live chat. Set enabled to false to remove the chat bubble.
+  tawk: {
+    enabled: true,
+    src: 'https://embed.tawk.to/6b0b5ba2f586bb3cfe748248/1k8i5rtb7',
+  },
+};
+
+export const whatsappLink = (text: string = site.whatsapp.message) =>
+  `https://wa.me/${site.whatsapp.number}?text=${encodeURIComponent(text)}`;
+
+export const mailLink = (subject = 'Enquiry from tmcopperwire.com') =>
+  `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
+
+export const fullAddress = [
+  site.address.line1,
+  site.address.line2,
+  `${site.address.city} ${site.address.postalCode}`,
+  site.address.country,
+].join(', ');
+
+export const nav = [
+  { label: 'Home', href: '/' },
+  { label: 'About Us', href: '/about/' },
+  { label: 'Our Team', href: '/team/' },
+  {
+    label: 'Products',
+    href: '/products/',
+    children: [
+      { label: 'Enamelled Copper Wire', href: '/products/enamelled-copper-wire/' },
+      { label: 'Insulating Varnish', href: '/products/insulating-varnish/' },
+    ],
+  },
+  { label: 'Gallery', href: '/gallery/' },
+  { label: 'Contact', href: '/contact/' },
+];
