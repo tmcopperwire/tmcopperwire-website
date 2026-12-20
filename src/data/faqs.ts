@@ -23,8 +23,24 @@ export const wireFaqs: Faq[] = [
     a: 'In Pakistan, "super enamelled" is the common trade name for copper winding wire coated with modern synthetic enamel. This coating is tougher and handles heat better than the older plain enamel.',
   },
   {
+    q: 'Which plants is your wire made on?',
+    a: 'Our wire is made on both horizontal and vertical enamelling plants.',
+  },
+  {
     q: 'What coil sizes do you supply?',
     a: 'True Master wire is usually packed in coils of about 10 to 12 kg. The exact weight varies a little by gauge. Bulk quantities are available for dealers and manufacturers.',
+  },
+  {
+    q: 'Can you make finished wire from our own SWG 8 copper rod?',
+    a: 'Yes. We make finished enamelled wire from your SWG 8 (4.064 mm) copper rod for a fixed labour charge. Contact us with the quantity and the sizes you need, and we will share the rate.',
+  },
+  {
+    q: 'Can you make wire from our copper scrap?',
+    a: 'Yes. We make all gauge sizes from your copper scrap for a fixed labour charge. Tell us how much scrap you have and the sizes you need, and we will share the rate.',
+  },
+  {
+    q: 'Can you make wire under our own brand name?',
+    a: 'Yes. We can make wire under your own brand name, with your brand on the coil labels. Contact us with the sizes and quantity you need to discuss the details.',
   },
   {
     q: 'Why does the price of copper wire change?',
