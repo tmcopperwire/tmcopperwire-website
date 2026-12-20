@@ -60,9 +60,12 @@ const popular = gauges.filter((g) => popularSwg.includes(g.swg));
   <!-- Applications -->
   <section class="section">
     <div class="container">
-      <div class="section-head">
-        <h2>Which wire size do you need?</h2>
-        <p>Choose what you are winding. The gauge table opens with the sizes usually used for that job.</p>
+      <div class="head-row">
+        <div class="section-head">
+          <h2>Which wire size do you need?</h2>
+          <p>Choose what you are winding. The gauge table opens with the sizes usually used for that job.</p>
+        </div>
+        <a class="btn btn-primary" href="/swg-to-mm-converter/">SWG to mm converter <Icon name="arrow" /></a>
       </div>
       <ul class="apps">
         {
@@ -175,9 +178,10 @@ const popular = gauges.filter((g) => popularSwg.includes(g.swg));
           </tbody>
         </table>
       </div>
-      <p class="after-table">
+      <div class="btn-row after-table">
         <a class="btn btn-outline" href="/products/enamelled-copper-wire/#gauges">Full gauge table <Icon name="arrow" /></a>
-      </p>
+        <a class="btn btn-outline" href="/swg-to-mm-converter/">SWG to mm converter</a>
+      </div>
     </div>
   </section>
 
@@ -231,6 +235,22 @@ const popular = gauges.filter((g) => popularSwg.includes(g.swg));
 </BaseLayout>
 
 <style>
+  /* Section heading with a button beside it (below it on phones) */
+  .head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 32px;
+    margin-bottom: clamp(28px, 2rem + 1vw, 48px);
+  }
+  .head-row .section-head {
+    margin-bottom: 0;
+  }
+  .head-row .btn {
+    flex: none;
+  }
+
   /* Hero */
   .hero {
     background: var(--dark);

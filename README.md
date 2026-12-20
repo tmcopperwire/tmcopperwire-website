@@ -35,6 +35,7 @@ Most edits are in **`src/data/`**. Each file has notes at the top explaining wha
 | Turn the Tawk.to live chat on or off                | `src/data/site.ts` → `tawk.enabled`    |
 | Wire sizes and their uses (gauge table)             | `src/data/gauges.ts`                   |
 | Regular stock range (shown as "Regular")            | `src/data/gauges.ts` → `regularRange`  |
+| SWG converter readings, Grade 2 range, alternates   | `src/data/swg.ts`                      |
 | Varnish grades text                                 | `src/data/varnishes.ts`                |
 | Team members                                        | `src/data/team.ts`                     |
 | FAQs on the product pages                           | `src/data/faqs.ts`                     |
@@ -57,6 +58,7 @@ Most edits are in **`src/data/`**. Each file has notes at the top explaining wha
 | Products              | `/products/`                          | `src/pages/products/index.astro`             |
 | Enamelled Copper Wire | `/products/enamelled-copper-wire/`    | `src/pages/products/enamelled-copper-wire.astro` |
 | Insulating Varnish    | `/products/insulating-varnish/`       | `src/pages/products/insulating-varnish.astro` |
+| SWG to mm Converter   | `/swg-to-mm-converter/`               | `src/pages/swg-to-mm-converter.astro`        |
 | Gallery               | `/gallery/`                           | `src/pages/gallery.astro`                    |
 | Contact               | `/contact/`                           | `src/pages/contact.astro`                    |
 
@@ -75,9 +77,11 @@ Most edits are in **`src/data/`**. Each file has notes at the top explaining wha
 
 ## 4. Run it on your computer (optional)
 
-Needs Node.js 22.23 or newer (`.nvmrc` pins 24).
+Needs Node.js 22.23 or newer (`.nvmrc` pins 24). With [nvm](https://github.com/nvm-sh/nvm), run these in the website folder (the first line is only needed once):
 
 ```bash
+nvm install      # installs the Node version in .nvmrc
+nvm use          # switches this terminal to it
 npm install
 npm run dev      # http://localhost:4321, refreshes as you edit
 npm run build    # production build into dist/

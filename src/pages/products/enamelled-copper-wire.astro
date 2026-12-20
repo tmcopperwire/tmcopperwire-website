@@ -6,6 +6,7 @@ import Illustration from '../../components/Illustration.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { whatsappLink } from '../../data/site';
 import { applications, gauges, regularRange, fmt } from '../../data/gauges';
+import { alternateLabel } from '../../data/swg';
 import { wireFaqs } from '../../data/faqs';
 import { faqSchema } from '../../data/schema';
 
@@ -111,7 +112,7 @@ const specs: [string, string][] = [
               <th scope="col">Diameter<br /><span>mm</span></th>
               <th scope="col">Diameter<br /><span>inch</span></th>
               <th scope="col">Nearest<br /><span>AWG</span></th>
-              <th scope="col">Area<br /><span>mm²</span></th>
+              <th scope="col">Alternate SWG<br /><span>2 wires</span></th>
               <th scope="col">Resistance<br /><span>Ω per km</span></th>
               <th scope="col">Length<br /><span>metres per kg</span></th>
               <th scope="col">Typical uses</th>
@@ -128,7 +129,7 @@ const specs: [string, string][] = [
                   <td data-label="Diameter (mm)">{fmt.mm(g.d)}</td>
                   <td data-label="Diameter (inch)">{fmt.inch(g.inch)}</td>
                   <td data-label="Nearest AWG">{g.awg}</td>
-                  <td data-label="Area (mm²)">{fmt.area(g.area)}</td>
+                  <td data-label="Alternate SWG (2 wires)" class="alt">{g.alternate ? alternateLabel(g.alternate) : '–'}</td>
                   <td data-label="Resistance (Ω/km)">{fmt.ohm(g.ohmPerKm)}</td>
                   <td data-label="Metres per kg">≈ {fmt.m(g.metresPerKg)}</td>
                   <td data-label="Typical uses" class="uses">{g.uses}</td>
@@ -142,8 +143,10 @@ const specs: [string, string][] = [
         <Icon name="info" size={18} />
         <span>
           Values are nominal for bare copper. Resistance is at 20 °C. Metres per kg are approximate because the enamel
-          adds a little weight. Typical uses are a general guide; the right gauge depends on the machine's design, so
-          match the old winding or ask us.
+          adds a little weight. Alternate SWG is a pair of thinner wires, wound together as one, that carries about the
+          same copper; use it when a size is out of stock, and check the slot has room for two wires. Typical uses are
+          a general guide; the right gauge depends on the machine's design, so match the old winding or ask us.
+          Measured over the enamel? Use the <a href="/swg-to-mm-converter/">SWG to mm converter</a>.
         </span>
       </p>
     </div>
@@ -159,7 +162,7 @@ const specs: [string, string][] = [
       <ol class="steps">
         <li>
           <h3>Measure the old wire</h3>
-          <p>Cut a short piece from the old winding, scrape or burn off the enamel and measure the bare copper with a micrometer.</p>
+          <p>Cut a short piece from the old winding, scrape or burn off the enamel and measure the bare copper with a micrometer. Measuring over the enamel instead? The <a href="/swg-to-mm-converter/">SWG converter</a> reads it for you.</p>
         </li>
         <li>
           <h3>Match it in the table</h3>
@@ -238,6 +241,17 @@ const specs: [string, string][] = [
     const fromUrl = new URLSearchParams(location.search).get('use');
     if (fromUrl && chips.some((c) => c.dataset.app === fromUrl)) app = fromUrl;
     apply();
+  }
+
+  // Jumps to a size (#swg-22) land below the sticky column header: measure it, then line the row up again.
+  const gaugeTable = document.querySelector<HTMLTableElement>('.gauge-table');
+  const thead = gaugeTable?.tHead;
+  if (gaugeTable && thead) {
+    const measure = () => gaugeTable.style.setProperty('--thead-h', `${thead.offsetHeight}px`);
+    measure();
+    window.addEventListener('resize', measure);
+    const target = /^#swg-\d+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
+    if (target && !target.hidden) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
   }
 </script>
 
@@ -372,6 +386,9 @@ const specs: [string, string][] = [
   .avail.order {
     color: var(--muted);
   }
+  .gauge-table .alt {
+    white-space: nowrap;
+  }
   .gauge-table .uses {
     min-width: 260px;
     color: var(--text);
@@ -381,6 +398,13 @@ const specs: [string, string][] = [
   }
   .gauge-table tbody tr:target {
     background: var(--copper-tint);
+  }
+  /* A jump to a size (#swg-22) must clear the sticky column header too, not just the site header.
+     --thead-h is measured by the script below. */
+  @media (min-width: 900px) {
+    .gauge-table tbody tr {
+      scroll-margin-top: var(--thead-h, 62px);
+    }
   }
   .table-note {
     display: flex;

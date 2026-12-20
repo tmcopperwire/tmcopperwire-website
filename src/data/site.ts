@@ -87,10 +87,19 @@ export const fullAddress = [
   site.address.country,
 ].join(', ');
 
-export const nav = [
+type NavItem = {
+  label: string;
+  href: string;
+  children?: { label: string; href: string }[];
+  /** Shown in the footer only, not in the top menu */
+  footerOnly?: boolean;
+};
+
+export const nav: NavItem[] = [
   { label: 'Home', href: '/' },
   { label: 'About Us', href: '/about/' },
-  { label: 'Our Team', href: '/team/' },
+  { label: 'Our Team', href: '/team/', footerOnly: true },
+  { label: 'SWG Converter', href: '/swg-to-mm-converter/' },
   {
     label: 'Products',
     href: '/products/',

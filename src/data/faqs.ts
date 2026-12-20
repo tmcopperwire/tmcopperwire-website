@@ -54,3 +54,22 @@ export const varnishFaqs: Faq[] = [
     a: 'No. The enamel insulates each wire. Varnish is a second layer that fills the gaps, holds the whole winding together and seals it from moisture and dust.',
   },
 ];
+
+export const converterFaqs: Faq[] = [
+  {
+    q: 'Why does my micrometer show more than the SWG chart?',
+    a: 'Most SWG charts give the bare copper size. The enamel coating adds a little: about 0.02 mm on very fine wire, about 0.06 mm on SWG 22 and up to about 0.09 mm on SWG 10. If you measure the wire without scraping it, use the "over enamel" readings in this converter. If you scrape the enamel off first, use the bare copper size.',
+  },
+  {
+    q: 'What does Grade 2 enamel mean?',
+    a: 'IEC 60317-0-1 (IS 13730-0-1 in India) sets three enamel thicknesses for round winding wire: Grade 1 (thin), Grade 2 (medium) and Grade 3 (thick). Grade 2, the medium covering, is the usual grade for super enamelled wire used in motors, fans, pumps and transformers, so this converter shows the Grade 2 range for each size. Wire in the trade usually reads near the bottom of that range, which is why the typical reading is lower than the middle of it.',
+  },
+  {
+    q: 'Can I wind two thinner wires instead of one thick wire?',
+    a: 'Yes, as long as the two wires together have about the same copper. The Alternate SWG column gives a pair for each size, for example two SWG 25 wires for one SWG 22. Wind both wires together as one conductor with the same number of turns. Two wires take a little more room in the slot, so check it will fit.',
+  },
+  {
+    q: 'Is there a formula to convert SWG to mm?',
+    a: 'No. Each SWG number has a fixed size set by the British standard (BS 3737), so the conversion comes from the table. The sizes are defined in inches; multiply by 25.4 to get mm. For example SWG 22 is 0.028 inch, which is 0.711 mm of bare copper.',
+  },
+];

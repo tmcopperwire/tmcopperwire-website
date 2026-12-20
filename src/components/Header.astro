@@ -6,6 +6,7 @@ import { site, nav, whatsappLink } from '../data/site';
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => path === href;
 const inSection = (href: string) => href !== '/' && path.startsWith(href) && path !== href;
+const menu = nav.filter((item) => !item.footerOnly);
 ---
 
 <header class="site-header">
@@ -21,7 +22,7 @@ const inSection = (href: string) => href !== '/' && path.startsWith(href) && pat
     <nav class="main-nav" aria-label="Main">
       <ul>
         {
-          nav.map((item) =>
+          menu.map((item) =>
             item.children ? (
               <li class="has-sub">
                 <a
@@ -76,7 +77,7 @@ const inSection = (href: string) => href !== '/' && path.startsWith(href) && pat
     <nav aria-label="Mobile">
       <ul>
         {
-          nav.map((item) => (
+          menu.map((item) => (
             <li>
               <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
                 {item.label}

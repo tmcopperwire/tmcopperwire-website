@@ -1,0 +1,1128 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { whatsappLink } from '../data/site';
+import { gauges, regularRange } from '../data/gauges';
+import { swgSizes, converterRange, show, alternateLabel, alternateDiff, scalePos, ALTERNATE_LIMIT } from '../data/swg';
+import { converterFaqs } from '../data/faqs';
+import { faqSchema } from '../data/schema';
+
+const { from, to } = converterRange;
+const table = { from: gauges[0].swg, to: gauges[gauges.length - 1].swg };
+const start = swgSizes.find((s) => s.swg === 22) ?? swgSizes[0];
+
+const stockLabel = (swg: number) =>
+  swg >= regularRange.from && swg <= regularRange.to
+    ? { text: 'Regular stock', cls: 'regular' }
+    : swg >= table.from && swg <= table.to
+      ? { text: 'Made to order', cls: 'order' }
+      : { text: 'Ask us', cls: 'order' };
+const startStock = stockLabel(start.swg);
+const rateText = (swg: number) => `Assalam o Alaikum, please share today's rate for TM enamelled copper wire, SWG ${swg}.`;
+const altNote = (s: (typeof swgSizes)[number]) =>
+  s.alternate
+    ? `${s.alternate.a === s.alternate.b ? `two SWG ${s.alternate.a} wires` : `SWG ${s.alternate.a} and SWG ${s.alternate.b} together`}, ${alternateDiff(s.alternate)} copper`
+    : 'no close pair of thinner wires';
+
+// Sliding scale ticks. Every gauge gets a tick; labels thin out on small screens.
+const swgTicks = swgSizes.map((s) => ({
+  label: String(s.swg),
+  x: scalePos(s.typical),
+  level: s.swg % 4 === 0 ? 'major' : s.swg % 2 === 0 ? 'minor' : 'plain',
+}));
+const mmTicks = [0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.7, 1, 1.5, 2, 3].map((v) => ({
+  label: String(v),
+  x: scalePos(v),
+  level: [0.1, 0.2, 0.3, 0.5, 1, 2, 3].includes(v) ? 'major' : 'minor',
+}));
+const inchTicks = [0.004, 0.006, 0.01, 0.015, 0.02, 0.03, 0.05, 0.08, 0.1].map((v) => ({
+  label: String(v),
+  x: scalePos(v * 25.4),
+  level: [0.004, 0.01, 0.02, 0.05, 0.1].includes(v) ? 'major' : 'minor',
+}));
+const RANGE_MAX = 500;
+const limitPct = Math.round(ALTERNATE_LIMIT * 100);
+const measured = swgSizes.filter((s) => s.measured).map((s) => s.swg);
+const [measuredFrom, measuredTo] = [Math.min(...measured), Math.max(...measured)];
+---
+
+<BaseLayout
+  title="SWG to mm and Inch Converter for Enamelled Wire"
+  description={`Convert SWG to mm and inches for enamelled copper winding wire, as a micrometer reads it over the enamel. Enter any reading to find the gauge, the bare copper size, the Grade 2 range and a two-wire alternate. Full SWG ${from} to ${to} chart.`}
+  breadcrumbs={[{ name: 'SWG to mm Converter', href: '/swg-to-mm-converter/' }]}
+  schema={[faqSchema(converterFaqs)]}
+>
+  <PageHero
+    title="SWG to mm and inch converter"
+    lead="Convert enamelled copper wire sizes between SWG, millimetres and inches. Every reading here is the diameter over the enamel coating, the way a micrometer reads the wire without scraping it."
+    crumbs={[{ name: 'SWG to mm Converter', href: '/swg-to-mm-converter/' }]}
+  >
+    <div class="btn-row hero-btns">
+      <a class="btn btn-primary" href="#converter">Convert a size <Icon name="arrow" /></a>
+      <a class="btn btn-outline" href="#chart">SWG to mm chart</a>
+    </div>
+  </PageHero>
+
+  <!-- Converter -->
+  <section class="section converter-section" id="converter">
+    <div class="container">
+      <div
+        class="converter"
+        data-converter
+        data-stock-from={regularRange.from}
+        data-stock-to={regularRange.to}
+        data-table-from={table.from}
+        data-table-to={table.to}
+      >
+        <p class="enamel-note">
+          <Icon name="info" size={20} />
+          <span>
+            <strong>Measured after enamel coating.</strong> All mm and inch readings are the diameter over the enamel,
+            the way a micrometer reads finished wire, not the bare copper.
+          </span>
+        </p>
+
+        <div class="conv-fields">
+          <div class="field">
+            <label for="conv-swg">Gauge <span>SWG</span></label>
+            <select id="conv-swg" data-swg>
+              {
+                swgSizes.map((s) => (
+                  <option value={s.swg} selected={s.swg === start.swg}>
+                    SWG {s.swg}
+                  </option>
+                ))
+              }
+            </select>
+          </div>
+          <span class="conv-eq" aria-hidden="true">=</span>
+          <div class="field">
+            <label for="conv-mm">Millimetres <span>over enamel</span></label>
+            <div class="unit-input">
+              <input id="conv-mm" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value={show.typical(start.typical)} data-mm />
+              <span aria-hidden="true">mm</span>
+            </div>
+          </div>
+          <span class="conv-eq" aria-hidden="true">=</span>
+          <div class="field">
+            <label for="conv-inch">Inches <span>over enamel</span></label>
+            <div class="unit-input">
+              <input id="conv-inch" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value={show.inch(start.typical)} data-inch />
+              <span aria-hidden="true">in</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="conv-result">
+          <p class="result-status" data-out="status" aria-live="polite">
+            SWG {start.swg} reads about {show.typical(start.typical)} mm ({show.inch(start.typical)} in) over the enamel.
+          </p>
+          <div class="result-body">
+            <div class="result-main">
+              <p class="result-swg" data-out="swg">SWG {start.swg}</p>
+              <span class={`avail ${startStock.cls}`} data-out="stock">{startStock.text}</span>
+            </div>
+            <dl class="result-list">
+              <div>
+                <dt>Typical reading <span>over enamel</span></dt>
+                <dd>
+                  <b data-out="typical-mm">{show.typical(start.typical)} mm</b>
+                  <span data-out="typical-in">{show.inch(start.typical)} in</span>
+                </dd>
+              </div>
+              <div>
+                <dt>Grade 2 range <span>the standard</span></dt>
+                <dd>
+                  <b data-out="enamel-mm">{show.mm(start.min)}–{show.mm(start.max)} mm</b>
+                  <span data-out="enamel-in">{show.inch(start.min)}–{show.inch(start.max)} in</span>
+                </dd>
+              </div>
+              <div>
+                <dt>Bare copper <span>enamel removed</span></dt>
+                <dd>
+                  <b data-out="bare-mm">{show.mm(start.bare)} mm</b>
+                  <span data-out="bare-in">{show.inch(start.bare)} in</span>
+                </dd>
+              </div>
+              <div>
+                <dt>Alternate SWG <span>2 wires together</span></dt>
+                <dd>
+                  <b data-out="alt">{start.alternate ? alternateLabel(start.alternate) : '–'}</b>
+                  <span data-out="alt-note">{altNote(start)}</span>
+                </dd>
+              </div>
+            </dl>
+            <p class="bare-hint" data-out="bare-hint" hidden></p>
+            <div class="btn-row result-actions">
+              <a class="btn btn-wa" data-link="wa" href={whatsappLink(rateText(start.swg))} target="_blank" rel="noopener">
+                <Icon name="whatsapp" /> Ask today's rate
+              </a>
+              <a class="btn btn-outline" data-link="uses" href={`/products/enamelled-copper-wire/#swg-${start.swg}`}>
+                <span data-out="uses-label">Uses for SWG {start.swg}</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sliding scale: SWG, mm and inch side by side -->
+        <div class="scale" style={`--x:${scalePos(start.typical)};--from:${scalePos(start.low)};--to:${scalePos(start.high)}`} data-scale>
+          <div class="scale-head">
+            <span class="scale-title">Slide along the scale</span>
+            <output class="scale-out" for="conv-scale" data-scale-out>
+              {show.typical(start.typical)} mm · {show.inch(start.typical)} in · SWG {start.swg}
+            </output>
+          </div>
+          <div class="scale-grid">
+            <div class="scale-names" aria-hidden="true">
+              <span class="n-swg">SWG</span>
+              <span class="n-bar"></span>
+              <span class="n-mm">mm</span>
+              <span class="n-in">inch</span>
+            </div>
+            <div class="scale-track">
+              <div class="ticks ticks-swg" aria-hidden="true">
+                {swgTicks.map((t) => <span class={`tick ${t.level}`} style={`--x:${t.x}`}><b>{t.label}</b></span>)}
+              </div>
+              <div class="scale-bar" aria-hidden="true"><span class="scale-band"></span></div>
+              <div class="ticks ticks-mm" aria-hidden="true">
+                {mmTicks.map((t) => <span class={`tick ${t.level}`} style={`--x:${t.x}`}><b>{t.label}</b></span>)}
+              </div>
+              <div class="ticks ticks-in" aria-hidden="true">
+                {inchTicks.map((t) => <span class={`tick ${t.level}`} style={`--x:${t.x}`}><b>{t.label}</b></span>)}
+              </div>
+              <span class="scale-pointer" aria-hidden="true"></span>
+              <input
+                class="scale-input"
+                id="conv-scale"
+                type="range"
+                min="0"
+                max={RANGE_MAX}
+                step="1"
+                value={Math.round(scalePos(start.typical) * RANGE_MAX)}
+                aria-label="Wire diameter over enamel"
+                aria-valuetext={`${show.typical(start.typical)} mm, SWG ${start.swg}`}
+                data-range
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Static chart -->
+  <section class="section section-soft" id="chart">
+    <div class="container">
+      <div class="section-head">
+        <h2>SWG to mm and inch chart (SWG {from} to {to})</h2>
+        <p>
+          The typical micrometer reading over the enamel for each gauge, with the Grade 2 range, the bare copper size and
+          a two-wire alternate.
+        </p>
+      </div>
+      <div class="table-wrap chart-wrap">
+        <table class="chart-table">
+          <caption class="visually-hidden">SWG to mm and inch for enamelled copper wire, SWG {from} to {to}, measured over the enamel</caption>
+          <thead>
+            <tr>
+              <th scope="col">SWG</th>
+              <th scope="col">Over enamel<br /><span>mm</span></th>
+              <th scope="col">Over enamel<br /><span>inch</span></th>
+              <th scope="col">Bare copper<br /><span>mm</span></th>
+              <th scope="col">Bare copper<br /><span>inch</span></th>
+              <th scope="col">Alternate SWG<br /><span>2 wires together</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              swgSizes.map((s) => (
+                <tr id={`chart-swg-${s.swg}`}>
+                  <th scope="row">SWG {s.swg}</th>
+                  <td data-label="Over enamel (mm)">
+                    <b>{show.typical(s.typical)}</b>
+                    <span class="range">{show.mm(s.min)} – {show.mm(s.max)}</span>
+                  </td>
+                  <td data-label="Over enamel (inch)">
+                    <b>{show.inch(s.typical)}</b>
+                    <span class="range">{show.inch(s.min)} – {show.inch(s.max)}</span>
+                  </td>
+                  <td data-label="Bare copper (mm)">{show.mm(s.bare)}</td>
+                  <td data-label="Bare copper (inch)">{show.inch(s.bare)}</td>
+                  <td data-label="Alternate SWG (2 wires)">
+                    {s.alternate ? (
+                      <>
+                        <b>{alternateLabel(s.alternate)}</b>
+                        <span class="range">{alternateDiff(s.alternate)} copper</span>
+                      </>
+                    ) : (
+                      <span class="range">No close pair</span>
+                    )}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        <Icon name="info" size={18} />
+        <span>
+          Over enamel: the bold figure is the typical micrometer reading, to 0.01 mm. SWG {measuredFrom} to {measuredTo} are
+          measured; the other sizes are estimated as bare copper plus the Grade 2 minimum enamel. The small figures
+          are the smallest and largest diameter allowed for Grade 2 enamel under IEC 60317-0-1 / IS 13730-0-1; wire in
+          the trade usually reads near the bottom of that range. On SWG 30 and finer, sizes are only 0.01 to 0.03 mm
+          apart, so use a micrometer that reads to 0.001 mm. Bare copper sizes are the standard SWG sizes (BS 3737).
+          Alternate SWG pairs carry within {limitPct}% of the same copper; "No close pair" means no two neighbouring
+          gauges come that close.
+        </span>
+      </p>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>How the conversion works</h2>
+        <p>Worked through for SWG 22, one of the most used sizes for pump and motor rewinding.</p>
+      </div>
+      <div class="how-grid">
+        <div class="how">
+          <h3>SWG to mm</h3>
+          <p>Each SWG number has a fixed size in inches. SWG 22 is 0.028 inch of bare copper. Multiply by 25.4 to get mm: 0.711 mm.</p>
+        </div>
+        <div class="how">
+          <h3>Add the enamel</h3>
+          <p>The enamel adds about 0.06 mm on SWG 22, so a micrometer reads about 0.77 mm. Grade 2 allows 0.767 to 0.795 mm, and wire in the trade sits near the bottom of that range.</p>
+        </div>
+        <div class="how">
+          <h3>mm to inches</h3>
+          <p>Divide mm by 25.4. A reading of 0.77 mm over the enamel is 0.77 ÷ 25.4 = 0.0303 inch.</p>
+        </div>
+        <div class="how">
+          <h3>Two wires for one</h3>
+          <p>Copper area is π ÷ 4 × diameter². One SWG 22 wire has 0.397 mm²; two SWG 25 wires have 0.405 mm², 2% more. So 25 + 25 can replace 22.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section section-soft">
+    <div class="container narrow">
+      <h2>Questions about SWG sizes</h2>
+      <div class="faq">
+        {
+          converterFaqs.map((f) => (
+            <details>
+              <summary>{f.q}</summary>
+              <p>{f.a}</p>
+            </details>
+          ))
+        }
+      </div>
+      <p class="after-faq">
+        <a class="btn btn-outline" href="/products/enamelled-copper-wire/#gauges">Wire gauge table with uses <Icon name="arrow" /></a>
+      </p>
+    </div>
+  </section>
+
+  <CtaBand title="Know your gauge? Get today's rate" />
+</BaseLayout>
+
+<script>
+  import {
+    swgSizes,
+    matchEnamelled,
+    matchBare,
+    show,
+    toMm,
+    alternateLabel,
+    alternateDiff,
+    scalePos,
+    scaleMm,
+    converterRange,
+    type SwgSize,
+  } from '../data/swg';
+  import { whatsappLink } from '../data/site';
+
+  const root = document.querySelector<HTMLElement>('[data-converter]');
+
+  if (root) {
+    const pick = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel) as T;
+    const out = (key: string) => pick<HTMLElement>(`[data-out="${key}"]`);
+    const select = pick<HTMLSelectElement>('[data-swg]');
+    const mmInput = pick<HTMLInputElement>('[data-mm]');
+    const inchInput = pick<HTMLInputElement>('[data-inch]');
+    const range = pick<HTMLInputElement>('[data-range]');
+    const scale = pick<HTMLElement>('[data-scale]');
+    const scaleOut = pick<HTMLElement>('[data-scale-out]');
+    const usesLink = pick<HTMLAnchorElement>('[data-link="uses"]');
+    const waLink = pick<HTMLAnchorElement>('[data-link="wa"]');
+    const bareHint = out('bare-hint');
+    const rangeMax = Number(range.max);
+    const bySwg = new Map(swgSizes.map((s) => [s.swg, s]));
+    const stock = { from: Number(root.dataset.stockFrom), to: Number(root.dataset.stockTo) };
+    const table = { from: Number(root.dataset.tableFrom), to: Number(root.dataset.tableTo) };
+
+    /** Accepts "0.78", ".78" and "0,78". Returns NaN for anything else. */
+    const parse = (raw: string) => {
+      const text = raw.trim().replace(',', '.');
+      if (!/^\d*\.?\d+$|^\d+\.$/.test(text)) return NaN;
+      const n = parseFloat(text);
+      return n > 0 ? n : NaN;
+    };
+
+    const setEmpty = (empty: boolean) => root.classList.toggle('is-empty', empty);
+
+    /** `fmt` formats the mm figure: 3 decimals for readings, 2 for a gauge's typical reading. */
+    function moveScale(mm: number, swg: number | null, band: SwgSize | null, fmt = show.mm) {
+      const pos = scalePos(mm);
+      scale.style.setProperty('--x', String(pos));
+      if (band) {
+        scale.style.setProperty('--from', String(scalePos(band.low)));
+        scale.style.setProperty('--to', String(scalePos(band.high)));
+      }
+      scale.classList.toggle('no-band', !band);
+      range.value = String(Math.round(pos * rangeMax));
+      const label = `${fmt(mm)} mm · ${show.inch(mm)} in${swg ? ` · SWG ${swg}` : ''}`;
+      scaleOut.textContent = label;
+      range.setAttribute('aria-valuetext', `${fmt(mm)} mm${swg ? `, SWG ${swg}` : ''}`);
+    }
+
+    function showSize(s: SwgSize) {
+      out('swg').textContent = `SWG ${s.swg}`;
+      out('enamel-mm').textContent = `${show.mm(s.min)}–${show.mm(s.max)} mm`;
+      out('enamel-in').textContent = `${show.inch(s.min)}–${show.inch(s.max)} in`;
+      out('typical-mm').textContent = `${show.typical(s.typical)} mm`;
+      out('typical-in').textContent = `${show.inch(s.typical)} in`;
+      out('bare-mm').textContent = `${show.mm(s.bare)} mm`;
+      out('bare-in').textContent = `${show.inch(s.bare)} in`;
+
+      const alt = s.alternate;
+      out('alt').textContent = alt ? alternateLabel(alt) : '–';
+      out('alt-note').textContent = alt
+        ? `${alt.a === alt.b ? `two SWG ${alt.a} wires` : `SWG ${alt.a} and SWG ${alt.b} together`}, ${alternateDiff(alt)} copper`
+        : 'no close pair of thinner wires';
+
+      const stockEl = out('stock');
+      const inStock = s.swg >= stock.from && s.swg <= stock.to;
+      const inTable = s.swg >= table.from && s.swg <= table.to;
+      stockEl.textContent = inStock ? 'Regular stock' : inTable ? 'Made to order' : 'Ask us';
+      stockEl.className = `avail ${inStock ? 'regular' : 'order'}`;
+
+      usesLink.hidden = !inTable;
+      usesLink.href = `/products/enamelled-copper-wire/#swg-${s.swg}`;
+      out('uses-label').textContent = `Uses for SWG ${s.swg}`;
+      waLink.href = whatsappLink(`Assalam o Alaikum, please share today's rate for TM enamelled copper wire, SWG ${s.swg}.`);
+      select.value = String(s.swg);
+      setEmpty(false);
+    }
+
+    function fromSwg(swg: number) {
+      const s = bySwg.get(swg);
+      if (!s) return;
+      mmInput.value = show.typical(s.typical);
+      inchInput.value = show.inch(s.typical);
+      out('status').textContent = `SWG ${s.swg} reads about ${show.typical(s.typical)} mm (${show.inch(s.typical)} in) over the enamel.`;
+      bareHint.hidden = true;
+      showSize(s);
+      moveScale(s.typical, s.swg, s, show.typical);
+    }
+
+    /** A reading in mm (typed in mm or inches, or from the scale). `typed` is the field the visitor is typing in. */
+    function fromReading(mm: number, typed: 'mm' | 'inch' | 'scale') {
+      if (typed !== 'mm') mmInput.value = show.mm(mm);
+      if (typed !== 'inch') inchInput.value = show.inch(mm);
+
+      const match = matchEnamelled(mm);
+      const bare = matchBare(mm);
+      const reading = `${show.mm(mm)} mm`;
+
+      if (!match) {
+        out('status').textContent = `${reading} (${show.inch(mm)} in) is outside SWG ${converterRange.from} to ${converterRange.to}.`;
+        bareHint.hidden = true;
+        setEmpty(true);
+        moveScale(mm, null, null);
+        return;
+      }
+
+      const { size, inRange, neighbour } = match;
+      out('status').textContent = inRange
+        ? `${reading} over the enamel is SWG ${size.swg}.`
+        : neighbour
+          ? `${reading} falls between SWG ${size.swg} and SWG ${neighbour.swg}. Closest: SWG ${size.swg}.`
+          : `${reading} is ${mm > size.typical ? 'thicker' : 'thinner'} than a usual SWG ${size.swg} reading. Closest: SWG ${size.swg}.`;
+      showSize(size);
+      moveScale(mm, size.swg, size);
+
+      if (bare) {
+        bareHint.textContent =
+          bare.swg === size.swg
+            ? `Measured on bare copper (enamel removed)? Then it is SWG ${bare.swg} as well.`
+            : `Measured on bare copper (enamel removed)? Then it is SWG ${bare.swg} (${show.mm(bare.bare)} mm bare).`;
+        bareHint.hidden = false;
+      } else {
+        bareHint.hidden = true;
+      }
+    }
+
+    function onTyped(input: HTMLInputElement, other: HTMLInputElement, unit: 'mm' | 'inch') {
+      const raw = input.value;
+      const n = parse(raw);
+      if (Number.isNaN(n)) {
+        other.value = '';
+        bareHint.hidden = true;
+        out('status').textContent = raw.trim()
+          ? 'Type a number, for example 0.78 in mm or 0.031 in inches.'
+          : 'Type a reading in mm or inches, or choose a gauge.';
+        setEmpty(true);
+        return;
+      }
+      fromReading(unit === 'mm' ? n : toMm(n), unit);
+    }
+
+    select.addEventListener('change', () => {
+      const swg = Number(select.value);
+      fromSwg(swg);
+      const url = new URL(location.href);
+      url.searchParams.set('swg', String(swg));
+      history.replaceState(null, '', url);
+    });
+    mmInput.addEventListener('input', () => onTyped(mmInput, inchInput, 'mm'));
+    inchInput.addEventListener('input', () => onTyped(inchInput, mmInput, 'inch'));
+    range.addEventListener('input', () => fromReading(scaleMm(Number(range.value) / rangeMax), 'scale'));
+
+    // Tidy the typed field once the visitor moves on.
+    mmInput.addEventListener('change', () => {
+      const n = parse(mmInput.value);
+      if (!Number.isNaN(n)) mmInput.value = show.mm(n);
+    });
+    inchInput.addEventListener('change', () => {
+      const n = parse(inchInput.value);
+      if (!Number.isNaN(n)) inchInput.value = n.toFixed(4);
+    });
+
+    // ?swg=22 opens the converter on that gauge.
+    const fromUrl = Number(new URLSearchParams(location.search).get('swg'));
+    fromSwg(bySwg.has(fromUrl) ? fromUrl : Number(select.value));
+  }
+</script>
+
+<style>
+  .hero-btns {
+    margin-top: 24px;
+  }
+  .narrow {
+    max-width: 880px;
+  }
+  .after-faq {
+    margin: 28px 0 0;
+  }
+
+  /* ── Converter card ─────────────────────────────────────── */
+  .converter-section {
+    padding-top: clamp(32px, 2rem + 2vw, 56px);
+  }
+  .converter {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: clamp(20px, 1rem + 2vw, 40px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(20px, 1rem + 1vw, 32px);
+  }
+  .enamel-note {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin: 0;
+    padding: 12px 14px;
+    background: var(--copper-tint);
+    border-radius: var(--radius);
+    color: var(--ink);
+    font-size: 0.98rem;
+  }
+  .enamel-note :global(svg) {
+    flex: none;
+    margin-top: 2px;
+    color: var(--copper-text);
+  }
+
+  .conv-fields {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .conv-fields .field {
+    min-width: 0;
+  }
+  .conv-fields .field:first-child {
+    grid-column: 1 / -1;
+  }
+  .conv-eq {
+    display: none;
+  }
+  @media (min-width: 820px) {
+    .conv-fields {
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: end;
+    }
+    .conv-fields .field:first-child {
+      grid-column: auto;
+    }
+    .conv-eq {
+      display: block;
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding-bottom: 12px;
+    }
+  }
+  .field label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 650;
+    color: var(--ink);
+  }
+  .field label span {
+    font-weight: 450;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  @media (max-width: 819px) {
+    .field label span {
+      display: block;
+      line-height: 1.3;
+    }
+  }
+  .field select,
+  .unit-input {
+    width: 100%;
+    min-height: 60px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: var(--radius);
+    background-color: #fff;
+    color: var(--ink);
+  }
+  .field select {
+    appearance: none;
+    padding: 0 44px 0 16px;
+    font: inherit;
+    font-size: 1.375rem;
+    font-weight: 650;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231c1410' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+  }
+  .field select:hover,
+  .unit-input:hover {
+    border-color: var(--copper);
+  }
+  .field select:focus-visible {
+    outline: 3px solid var(--copper);
+    outline-offset: 2px;
+  }
+  .unit-input {
+    display: flex;
+    align-items: center;
+    padding-right: 14px;
+  }
+  .unit-input:focus-within {
+    border-color: var(--copper);
+    outline: 3px solid var(--copper);
+    outline-offset: 2px;
+  }
+  .unit-input input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    padding: 0 8px 0 16px;
+    font: inherit;
+    font-size: 1.375rem;
+    font-weight: 650;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .unit-input span {
+    color: var(--muted);
+    font-weight: 550;
+  }
+
+  /* ── Result ─────────────────────────────────────────────── */
+  .conv-result {
+    border-top: 1px solid var(--line);
+    padding-top: clamp(20px, 1rem + 1vw, 28px);
+  }
+  .result-status {
+    margin: 0 0 16px;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--copper-text);
+  }
+  .is-empty .result-body {
+    display: none;
+  }
+  .result-body {
+    display: grid;
+    gap: 20px;
+  }
+  @media (min-width: 900px) {
+    .result-body {
+      grid-template-columns: 220px 1fr;
+      align-items: start;
+    }
+    .bare-hint,
+    .result-actions {
+      grid-column: 2;
+    }
+  }
+  .result-main {
+    background: var(--ink);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  @media (min-width: 900px) {
+    .result-main {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 22px 22px 20px;
+    }
+  }
+  .result-swg {
+    margin: 0;
+    font-size: clamp(2rem, 1.6rem + 1.4vw, 2.6rem);
+    font-weight: 750;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  .avail {
+    display: inline-block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .avail.regular {
+    background: #d9efe1;
+    color: #145a31;
+  }
+  .avail.order {
+    background: var(--dark-line);
+    color: var(--on-dark);
+  }
+  .result-list {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .result-list > div {
+    background: #fff;
+    padding: 12px 14px;
+  }
+  .result-list dt {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .result-list dt span {
+    display: block;
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+  .result-list dd {
+    margin: 6px 0 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .result-list dd b {
+    display: block;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .result-list dd span {
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  @media (max-width: 479px) {
+    .result-list > div {
+      padding: 10px 12px;
+    }
+    .result-list dd b {
+      font-size: 1rem;
+    }
+  }
+  @media (max-width: 339px) {
+    .result-list {
+      grid-template-columns: 1fr;
+    }
+  }
+  .bare-hint {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .result-actions .btn[hidden] {
+    display: none;
+  }
+
+  /* ── Sliding scale ──────────────────────────────────────── */
+  .scale {
+    --swg-h: 38px;
+    --bar-h: 16px;
+    --mm-h: 34px;
+    --in-h: 34px;
+    --thumb: 28px;
+    border-top: 1px solid var(--line);
+    padding-top: clamp(20px, 1rem + 1vw, 28px);
+  }
+  .scale-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 16px;
+    margin-bottom: 14px;
+  }
+  .scale-title {
+    font-weight: 650;
+    color: var(--ink);
+  }
+  .scale-out {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--copper-text);
+  }
+  .scale-grid {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+  }
+  .scale-names {
+    display: grid;
+    grid-template-rows: var(--swg-h) var(--bar-h) var(--mm-h) var(--in-h);
+    font-size: 0.8125rem;
+    line-height: 1;
+    font-weight: 650;
+    color: var(--ink);
+  }
+  /* Offsets match the tick line + gap above or below each row's labels. */
+  .n-swg {
+    align-self: end;
+    padding-bottom: 13px;
+  }
+  .n-mm {
+    padding-top: 13px;
+  }
+  .n-in {
+    padding-top: 11px;
+  }
+  .scale-track {
+    position: relative;
+    margin-inline: 12px;
+  }
+  .ticks {
+    position: relative;
+  }
+  .ticks-swg {
+    height: var(--swg-h);
+  }
+  .ticks-mm {
+    height: var(--mm-h);
+  }
+  .ticks-in {
+    height: var(--in-h);
+  }
+  .tick {
+    position: absolute;
+    left: calc(var(--x) * 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translateX(-50%);
+    font-size: 0.8125rem;
+    line-height: 1;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .tick::before {
+    content: '';
+    width: 1.5px;
+    background: var(--line-strong);
+  }
+  .ticks-swg .tick {
+    bottom: 0;
+    flex-direction: column-reverse;
+  }
+  .ticks-swg .tick::before {
+    height: 8px;
+    margin-top: 5px;
+  }
+  .ticks-swg .tick.plain::before {
+    height: 5px;
+  }
+  .ticks-swg .tick b {
+    color: var(--ink);
+    font-weight: 650;
+  }
+  .ticks-mm .tick,
+  .ticks-in .tick {
+    top: 0;
+  }
+  .ticks-mm .tick::before,
+  .ticks-in .tick::before {
+    height: 8px;
+    margin-bottom: 5px;
+  }
+  .ticks-in .tick::before {
+    height: 6px;
+  }
+  .ticks-in {
+    border-top: 1px dashed var(--line);
+  }
+  .tick b {
+    font-weight: 500;
+  }
+  .tick.plain b {
+    display: none;
+  }
+  @media (max-width: 759px) {
+    .tick.minor b {
+      display: none;
+    }
+    .ticks-swg .tick.minor::before {
+      height: 5px;
+    }
+  }
+  .scale-bar {
+    position: relative;
+    height: var(--bar-h);
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f3dcc8, #e8a06a 55%, #b5652b);
+    box-shadow: inset 0 0 0 1px rgb(28 20 16 / 12%);
+  }
+  .scale-band {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    left: calc(var(--from) * 100%);
+    width: max(4px, calc((var(--to) - var(--from)) * 100%));
+    border-radius: 4px;
+    background: var(--ink);
+    opacity: 0.85;
+  }
+  .no-band .scale-band {
+    display: none;
+  }
+  .scale-pointer {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--x) * 100%);
+    width: 2px;
+    margin-left: -1px;
+    background: var(--red);
+    pointer-events: none;
+  }
+  .scale-pointer::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--swg-h) + var(--bar-h) / 2);
+    left: 50%;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid var(--red);
+    box-shadow: 0 2px 6px rgb(28 20 16 / 25%);
+    transform: translate(-50%, -50%);
+  }
+  .scale-track:has(.scale-input:focus-visible) .scale-pointer::after {
+    outline: 3px solid var(--copper);
+    outline-offset: 2px;
+  }
+  .scale-input {
+    position: absolute;
+    top: calc(var(--swg-h) - 14px);
+    height: calc(var(--bar-h) + 28px);
+    left: calc(var(--thumb) / -2);
+    width: calc(100% + var(--thumb));
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+  }
+  .scale-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: var(--thumb);
+    height: calc(var(--bar-h) + 28px);
+  }
+  .scale-input::-moz-range-thumb {
+    width: var(--thumb);
+    height: calc(var(--bar-h) + 28px);
+    border: 0;
+  }
+
+  /* ── Chart ──────────────────────────────────────────────── */
+  .chart-table th,
+  .chart-table td {
+    padding: 11px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    font-variant-numeric: tabular-nums;
+  }
+  .chart-table thead th {
+    background: var(--ink);
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.3;
+    position: sticky;
+    top: var(--header-h);
+    z-index: 1;
+  }
+  .chart-table thead th span {
+    font-weight: 400;
+    color: #d8c9bd;
+  }
+  .chart-wrap {
+    overflow: clip;
+  }
+  .chart-table tbody th {
+    white-space: nowrap;
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .chart-table td b {
+    color: var(--ink);
+    font-weight: 650;
+  }
+  .chart-table .range {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .chart-table tbody tr:nth-child(even) {
+    background: #fcfaf8;
+  }
+  .chart-table tbody tr:target {
+    background: var(--copper-tint);
+  }
+  .table-note {
+    display: flex;
+    gap: 10px;
+    margin: 16px 0 0;
+    font-size: 0.9375rem;
+    color: var(--muted);
+    max-width: 900px;
+  }
+  .table-note :global(svg) {
+    flex: none;
+    margin-top: 3px;
+  }
+  @media (max-width: 759px) {
+    .chart-wrap {
+      border: 0;
+      background: transparent;
+      overflow: visible;
+    }
+    .chart-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+    .chart-table,
+    .chart-table tbody,
+    .chart-table tr,
+    .chart-table th,
+    .chart-table td {
+      display: block;
+    }
+    .chart-table tbody {
+      display: grid;
+      gap: 10px;
+    }
+    .chart-table tbody tr,
+    .chart-table tbody tr:nth-child(even) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .chart-table tbody th {
+      grid-column: 1 / -1;
+      background: var(--bg-soft);
+      padding: 10px 14px;
+      font-size: 1.0625rem;
+    }
+    .chart-table td {
+      padding: 8px 14px;
+      font-size: 0.98rem;
+    }
+    .chart-table td:last-child {
+      grid-column: 1 / -1;
+      border-bottom: 0;
+    }
+    .chart-table td::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 0.75rem;
+      line-height: 1.3;
+      color: var(--muted);
+    }
+  }
+
+  /* ── How it works ───────────────────────────────────────── */
+  .how-grid {
+    display: grid;
+    gap: 24px;
+  }
+  @media (min-width: 720px) {
+    .how-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1100px) {
+    .how-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .how {
+    border-top: 2px solid var(--ink);
+    padding-top: 16px;
+  }
+  .how h3 {
+    margin-bottom: 6px;
+  }
+  .how p {
+    margin: 0;
+  }
+</style>

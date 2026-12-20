@@ -5,10 +5,12 @@
  *  - To stop showing a size, delete its row.
  *  - "uses" is the plain-language list visitors read.
  *  - "apps" links the size to the application filters below.
- *  Diameter, AWG, resistance and metres-per-kg are calculated
- *  automatically, so you never need to type them.
+ *  Inch size, AWG, alternate SWG, resistance and metres-per-kg
+ *  are calculated automatically, so you never need to type them.
  * ─────────────────────────────────────────────────────────────
  */
+
+import { alternateFor, type Alternate } from './swg';
 
 export type AppId = 'fan' | 'motor' | 'pump' | 'ups' | 'welding' | 'transformer' | 'appliance' | 'coil';
 
@@ -82,6 +84,8 @@ export type Gauge = GaugeInput & {
   inch: number;
   area: number;
   awg: number;
+  /** Two thinner wires with about the same copper, e.g. SWG 22 → 25 + 25 */
+  alternate: Alternate | null;
   ohmPerKm: number;
   metresPerKg: number;
   regular: boolean;
@@ -94,6 +98,7 @@ export const gauges: Gauge[] = rows.map((r) => {
     inch: r.d / 25.4,
     area,
     awg: nearestAwg(r.d),
+    alternate: alternateFor(r.swg),
     ohmPerKm: (COPPER_RESISTIVITY / area) * 1000,
     metresPerKg: 1000 / (COPPER_DENSITY * area),
     regular: r.swg >= regularRange.from && r.swg <= regularRange.to,
@@ -112,7 +117,6 @@ export const popularSwg = [18, 20, 22, 24, 28, 30, 33, 36];
 export const fmt = {
   mm: (n: number) => n.toFixed(3),
   inch: (n: number) => n.toFixed(4),
-  area: (n: number) => (n >= 1 ? n.toFixed(3) : n.toFixed(4)),
   ohm: (n: number) => (n >= 100 ? Math.round(n).toLocaleString('en-US') : n.toFixed(2)),
   m: (n: number) => Math.round(n).toLocaleString('en-US'),
 };
