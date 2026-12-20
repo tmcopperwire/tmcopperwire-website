@@ -4,18 +4,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import CtaBand from '../components/CtaBand.astro';
-import brandImage from '../assets/brand/true-master-brand.jpg';
+import brandImage from '../assets/brand/tm-copper-wire-brand.jpg';
 import { site } from '../data/site';
 ---
 
 <BaseLayout
   title="About Us"
-  description="TM Copper Wire makes True Master super enamelled copper winding wire in Gujranwala and supplies Class B, H and C insulating varnish to workshops and dealers."
+  description="TM Copper Wire makes super enamelled copper winding wire in Gujranwala and supplies Class B, H and C insulating varnish to workshops and dealers."
   breadcrumbs={[{ name: 'About Us', href: '/about/' }]}
 >
   <PageHero
     title="About TM Copper Wire"
-    lead="We make True Master super enamelled copper winding wire in Gujranwala, and supply insulating varnish to the people who wind and repair electrical machines."
+    lead="We make super enamelled copper winding wire in Gujranwala, and supply insulating varnish to the people who wind and repair electrical machines."
     crumbs={[{ name: 'About Us', href: '/about/' }]}
   />
 
@@ -24,8 +24,8 @@ import { site } from '../data/site';
       <div class="prose">
         <h2>Who we are</h2>
         <p>
-          TM Copper Wire is the company behind <b>True Master Enamel Wire</b>. From our factory on Kacha Khiali Road,
-          Gujranwala, we produce enamelled copper winding wire in SWG sizes and supply Class B, H and C insulating
+          <b>TM Copper Wire</b> is a copper wire manufacturer in Gujranwala. From our factory on Kacha Khiali Road,
+          we produce enamelled copper winding wire in SWG sizes and supply Class B, H and C insulating
           varnish{site.founded ? `, and have done so since ${site.founded}` : ''}.
         </p>
         <p>
@@ -48,7 +48,7 @@ import { site } from '../data/site';
           widths={[320, 480, 640]}
           sizes="(min-width: 900px) 440px, 90vw"
           formats={['avif', 'webp']}
-          alt="True Master enamel wire emblem surrounded by copper wire"
+          alt="TM Copper Wire emblem surrounded by copper wire"
         />
       </div>
     </div>

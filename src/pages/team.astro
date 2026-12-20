@@ -32,12 +32,12 @@ const leadPhoto = photoFor(lead.photo);
 
 <BaseLayout
   title="Meet Our Team"
-  description={`Meet the team behind TM Copper Wire and True Master enamel wire, led by ${site.ceo.name}, ${site.ceo.title}.`}
+  description={`Meet the team behind TM Copper Wire, led by ${site.ceo.name}, ${site.ceo.title}.`}
   breadcrumbs={[{ name: 'Our Team', href: '/team/' }]}
 >
   <PageHero
     title="Meet our team"
-    lead="The people behind True Master wire, from the factory floor to your order."
+    lead="The people who lead TM Copper Wire."
     crumbs={[{ name: 'Our Team', href: '/team/' }]}
   />
 
@@ -47,7 +47,13 @@ const leadPhoto = photoFor(lead.photo);
         <div class="leader-photo">
           {
             leadPhoto ? (
-              <Image src={leadPhoto} widths={[240, 360, 480]} sizes="240px" alt={`${lead.name}, ${lead.role}`} />
+              <Image
+                src={leadPhoto}
+                widths={[240, 360, 480]}
+                sizes="240px"
+                alt={`${lead.name}, ${lead.role} of ${site.name}`}
+                loading="eager"
+              />
             ) : (
               <span class="monogram" aria-hidden="true">
                 {initials(lead.name)}
@@ -58,7 +64,7 @@ const leadPhoto = photoFor(lead.photo);
         <div>
           <h2>{lead.name}</h2>
           <p class="leader-role">{lead.role}</p>
-          <p class="leader-bio">{lead.bio}</p>
+          {lead.bio && <p class="leader-bio">{lead.bio}</p>}
           <div class="btn-row">
             <a class="btn btn-wa" href={whatsappLink()} target="_blank" rel="noopener">
               <Icon name="whatsapp" /> WhatsApp
@@ -71,28 +77,29 @@ const leadPhoto = photoFor(lead.photo);
         </div>
       </article>
 
-      <h2 class="team-heading">The team</h2>
-      <ul class="team">
-        {
-          others.map((m) => {
-            const photo = photoFor(m.photo);
-            return (
-              <li>
-                <div class="avatar">
-                  {photo ? (
-                    <Image src={photo} widths={[96, 192]} sizes="96px" alt={m.name} />
-                  ) : (
-                    <span aria-hidden="true">{initials(m.name)}</span>
-                  )}
-                </div>
-                <h3>{m.name}</h3>
-                <p class="role">{m.role}</p>
-                <p>{m.bio}</p>
-              </li>
-            );
-          })
-        }
-      </ul>
+      {
+        others.map((m) => {
+          const photo = photoFor(m.photo);
+          return (
+            <article class="leader">
+              <div class="leader-photo">
+                {photo ? (
+                  <Image src={photo} widths={[240, 360, 480]} sizes="240px" alt={`${m.name}, ${m.role} of ${site.name}`} />
+                ) : (
+                  <span class="monogram" aria-hidden="true">
+                    {initials(m.name)}
+                  </span>
+                )}
+              </div>
+              <div>
+                <h2>{m.name}</h2>
+                <p class="leader-role">{m.role}</p>
+                {m.bio && <p class="leader-bio">{m.bio}</p>}
+              </div>
+            </article>
+          );
+        })
+      }
     </div>
   </section>
 
@@ -104,8 +111,6 @@ const leadPhoto = photoFor(lead.photo);
     display: grid;
     gap: 28px;
     align-items: center;
-    padding-bottom: clamp(40px, 2.5rem + 2vw, 72px);
-    border-bottom: 1px solid var(--line);
   }
   @media (min-width: 760px) {
     .leader {
@@ -153,52 +158,10 @@ const leadPhoto = photoFor(lead.photo);
     max-width: 640px;
     margin-bottom: 24px;
   }
-  .team-heading {
+  /* One divider between profiles */
+  .leader + .leader {
     margin-top: clamp(40px, 2.5rem + 2vw, 72px);
-    margin-bottom: 28px;
-  }
-  .team {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 32px;
-  }
-  @media (min-width: 720px) {
-    .team {
-      grid-template-columns: repeat(3, 1fr);
-      gap: 40px;
-    }
-  }
-  .avatar {
-    width: 72px;
-    height: 72px;
-    margin-bottom: 16px;
-  }
-  .avatar :global(img),
-  .avatar span {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    object-fit: cover;
-  }
-  .avatar span {
-    display: grid;
-    place-items: center;
-    background: var(--copper-tint);
-    color: var(--copper-text);
-    font-weight: 700;
-    font-size: 1.4rem;
-  }
-  .team h3 {
-    margin-bottom: 2px;
-  }
-  .team .role {
-    margin: 0 0 10px;
-    color: var(--copper-text);
-    font-weight: 550;
-  }
-  .team p:last-child {
-    margin: 0;
+    padding-top: clamp(40px, 2.5rem + 2vw, 72px);
+    border-top: 1px solid var(--line);
   }
 </style>

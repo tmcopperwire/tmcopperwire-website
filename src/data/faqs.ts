@@ -28,7 +28,7 @@ export const wireFaqs: Faq[] = [
   },
   {
     q: 'What coil sizes do you supply?',
-    a: 'True Master wire is usually packed in coils of about 10 to 12 kg. The exact weight varies a little by gauge. Bulk quantities are available for dealers and manufacturers.',
+    a: 'Our wire is usually packed in coils of about 10 to 12 kg. The exact weight varies a little by gauge. Bulk quantities are available for dealers and manufacturers.',
   },
   {
     q: 'Can you make finished wire from our own SWG 8 copper rod?',

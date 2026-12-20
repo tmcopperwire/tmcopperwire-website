@@ -1,6 +1,6 @@
 # TM Copper Wire website
 
-Website for **TM Copper Wire / True Master Enamel Wire**, Gujranwala.
+Website for **TM Copper Wire**, Gujranwala.
 Live at **https://tmcopperwire.com**.
 
 Built with [Astro](https://astro.build) (plain HTML output, almost no JavaScript) and hosted free on GitHub Pages.
@@ -44,8 +44,9 @@ Most edits are in **`src/data/`**. Each file has notes at the top explaining wha
 
 **Photos**
 
-- **Gallery:** drop `.jpg` / `.png` / `.webp` files into `src/assets/gallery/`. They show up automatically and are resized and compressed during the build. The file name becomes the caption (`01-factory-front.jpg` → "Factory front"). Once there are 6 or more photos, the placeholder drawings disappear.
-- **Team photos:** put the photo in `src/assets/team/` and write its file name in `src/data/team.ts` (`photo: 'hafiz-usman.jpg'`).
+- **Gallery:** drop `.jpg` / `.png` / `.webp` files into `src/assets/gallery/`. They show up automatically and are resized and compressed during the build. Name each file in lowercase words joined by hyphens that say what it shows, because Google reads the file name (`tm-copper-wire-enamelled-wire-drum.webp`). Then add its caption and alt text to `photoInfo` in `src/data/gallery.ts`, which also sets the order. A photo not listed there still shows, last, with its file name as the caption. Once there are 6 or more photos, the placeholder drawings disappear.
+- **Product photos:** the home page, Products page and both product pages use photos from `src/assets/gallery/`. To swap one, change the import at the top of that page.
+- **Team photos:** put the photo in `src/assets/team/`, named with the person's name and role, and write its file name in `src/data/team.ts` (`photo: 'hafiz-usman-ceo-tm-copper-wire.webp'`). Each person in that list gets a profile on the Team page.
 - **Social share image** (shown when the link is shared on WhatsApp/Facebook): `public/og-image.jpg`, 1200 × 630 px.
 
 **Pages and addresses**

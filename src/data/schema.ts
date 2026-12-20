@@ -3,6 +3,10 @@
  * business name, phone, address and logo in search results.
  */
 import { site } from './site';
+import wireDrum from '../assets/gallery/tm-copper-wire-enamelled-wire-drum.webp';
+import wireSpools from '../assets/gallery/tm-copper-wire-enamelled-wire-spools.webp';
+import varnishBottles from '../assets/gallery/tm-copper-wire-insulating-varnish-bottles.webp';
+import ceoPhoto from '../assets/team/hafiz-usman-ceo-tm-copper-wire.webp';
 
 const abs = (path: string) => new URL(path, site.url).href;
 
@@ -15,7 +19,6 @@ export function businessSchema() {
     '@type': 'LocalBusiness',
     '@id': businessId,
     name: site.name,
-    alternateName: site.brand,
     slogan: site.tagline,
     description: site.description,
     url: abs('/'),
@@ -38,6 +41,7 @@ export function businessSchema() {
       '@type': 'Person',
       name: site.ceo.name,
       jobTitle: site.ceo.title,
+      image: abs(ceoPhoto.src),
     },
     contactPoint: {
       '@type': 'ContactPoint',
@@ -52,8 +56,10 @@ export function businessSchema() {
         '@type': 'Offer',
         itemOffered: {
           '@type': 'Product',
-          name: 'True Master super enamelled copper winding wire',
+          name: 'Super enamelled copper winding wire',
+          brand: { '@type': 'Brand', name: site.name },
           url: abs('/products/enamelled-copper-wire/'),
+          image: [abs(wireDrum.src), abs(wireSpools.src)],
         },
       },
       {
@@ -61,7 +67,9 @@ export function businessSchema() {
         itemOffered: {
           '@type': 'Product',
           name: 'Insulating varnish, Class B, H and C',
+          brand: { '@type': 'Brand', name: site.name },
           url: abs('/products/insulating-varnish/'),
+          image: abs(varnishBottles.src),
         },
       },
     ],
@@ -75,7 +83,6 @@ export function websiteSchema() {
     '@id': websiteId,
     url: abs('/'),
     name: site.name,
-    alternateName: site.brand,
     publisher: { '@id': businessId },
     inLanguage: 'en-PK',
   };

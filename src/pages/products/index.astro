@@ -2,7 +2,10 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
-import Illustration from '../../components/Illustration.astro';
+import { Image } from 'astro:assets';
+import wireSpools from '../../assets/gallery/tm-copper-wire-enamelled-wire-spools.webp';
+import varnishBottles from '../../assets/gallery/tm-copper-wire-insulating-varnish-bottles.webp';
+import { photo } from '../../data/gallery';
 import CtaBand from '../../components/CtaBand.astro';
 import { applications, appRange, gauges, regularRange } from '../../data/gauges';
 import { varnishes } from '../../data/varnishes';
@@ -13,7 +16,7 @@ const last = gauges[gauges.length - 1].swg;
 
 <BaseLayout
   title="Products: Enamelled Copper Wire and Varnish"
-  description="True Master super enamelled copper winding wire (SWG 14 to 40) and Class B, H and C insulating varnish for motors, fans, pumps, UPS and transformers."
+  description="Super enamelled copper winding wire (SWG 14 to 40) and Class B, H and C insulating varnish from TM Copper Wire for motors, fans, pumps, UPS and transformers."
   breadcrumbs={[{ name: 'Products', href: '/products/' }]}
 >
   <PageHero
@@ -26,12 +29,18 @@ const last = gauges[gauges.length - 1].swg;
     <div class="container stack">
       <article class="row">
         <a class="row-art" href="/products/enamelled-copper-wire/" tabindex="-1" aria-hidden="true">
-          <Illustration name="coils" />
+          <Image
+            src={wireSpools}
+            widths={[400, 600, 900]}
+            sizes="(min-width: 900px) 480px, 92vw"
+            alt={photo('tm-copper-wire-enamelled-wire-spools.webp').alt}
+            loading="eager"
+          />
         </a>
         <div>
           <h2><a href="/products/enamelled-copper-wire/">Enamelled copper winding wire</a></h2>
           <p class="lead">
-            True Master super enamelled wire made from 99.9% pure copper, with an even red-brown enamel coat. Regular
+            Super enamelled wire made from 99.9% pure copper, with an even red-brown enamel coat. Regular
             sizes SWG {regularRange.from} to {regularRange.to}; SWG {first} to {last} to order.
           </p>
           <ul class="check-list">
@@ -48,7 +57,12 @@ const last = gauges[gauges.length - 1].swg;
 
       <article class="row">
         <a class="row-art" href="/products/insulating-varnish/" tabindex="-1" aria-hidden="true">
-          <Illustration name="varnish" />
+          <Image
+            src={varnishBottles}
+            widths={[300, 450, 700]}
+            sizes="(min-width: 900px) 360px, 70vw"
+            alt={photo('tm-copper-wire-insulating-varnish-bottles.webp').alt}
+          />
         </a>
         <div>
           <h2><a href="/products/insulating-varnish/">Insulating varnish</a></h2>
@@ -148,10 +162,20 @@ const last = gauges[gauges.length - 1].swg;
     }
   }
   .row-art {
+    --pad: clamp(16px, 3vw, 32px);
+    position: relative;
     display: block;
+    aspect-ratio: 4 / 3;
     background: var(--bg-soft);
     border-radius: var(--radius-lg);
-    padding: 12px;
+  }
+  /* Fitted inside the 4:3 frame, so a tall photo never stretches it */
+  .row-art :global(img) {
+    position: absolute;
+    inset: var(--pad);
+    width: calc(100% - 2 * var(--pad));
+    height: calc(100% - 2 * var(--pad));
+    object-fit: contain;
   }
   .row h2 a {
     color: var(--ink);

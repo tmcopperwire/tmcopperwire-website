@@ -2,7 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
-import Illustration from '../../components/Illustration.astro';
+import { Image } from 'astro:assets';
+import wireDrum from '../../assets/gallery/tm-copper-wire-enamelled-wire-drum.webp';
+import { photo } from '../../data/gallery';
 import CtaBand from '../../components/CtaBand.astro';
 import { whatsappLink } from '../../data/site';
 import { applications, gauges, regularRange, fmt } from '../../data/gauges';
@@ -14,7 +16,8 @@ const first = gauges[0].swg;
 const last = gauges[gauges.length - 1].swg;
 
 const specs: [string, string][] = [
-  ['Product', 'True Master super enamelled copper winding wire'],
+  ['Product', 'Super enamelled copper winding wire'],
+  ['Brand', 'TM Copper Wire'],
   ['Conductor', '99.9% pure copper, annealed (soft)'],
   ['Insulation', 'Synthetic enamel coat, red-brown finish'],
   ['Sizes', `SWG ${first} to ${last} (regular range SWG ${regularRange.from} to ${regularRange.to}, others to order)`],
@@ -26,7 +29,7 @@ const specs: [string, string][] = [
 
 <BaseLayout
   title="Enamelled Copper Wire: SWG 14 to 40 Gauge Table"
-  description={`True Master enamelled copper winding wire, 99.9% pure copper. SWG ${first} to ${last} gauge table with diameter, AWG, metres per kg and uses for motors, fans and pumps.`}
+  description={`Enamelled copper winding wire from TM Copper Wire, 99.9% pure copper. SWG ${first} to ${last} gauge table with diameter, AWG, metres per kg and uses for motors, fans and pumps.`}
   breadcrumbs={[
     { name: 'Products', href: '/products/' },
     { name: 'Enamelled Copper Wire', href: '/products/enamelled-copper-wire/' },
@@ -35,7 +38,7 @@ const specs: [string, string][] = [
 >
   <PageHero
     title="Enamelled copper winding wire"
-    lead="True Master super enamelled wire, made from 99.9% pure copper in SWG sizes for motor rewinding, fans, water pumps, UPS, stabilizers and transformers."
+    lead="Super enamelled wire, made from 99.9% pure copper in SWG sizes for motor rewinding, fans, water pumps, UPS, stabilizers and transformers."
     crumbs={[
       { name: 'Products', href: '/products/' },
       { name: 'Enamelled Copper Wire', href: '/products/enamelled-copper-wire/' },
@@ -53,7 +56,13 @@ const specs: [string, string][] = [
   <section class="section">
     <div class="container grid-2 wide-right">
       <div class="spool-art">
-        <Illustration name="spool" title="True Master enamelled copper wire on a spool" />
+        <Image
+          src={wireDrum}
+          widths={[260, 400, 560]}
+          sizes="(min-width: 900px) 300px, 60vw"
+          alt={photo('tm-copper-wire-enamelled-wire-drum.webp').alt}
+          loading="eager"
+        />
       </div>
       <div>
         <h2>Product details</h2>
@@ -181,7 +190,7 @@ const specs: [string, string][] = [
   </section>
 
   <!-- FAQ -->
-  <section class="section section-soft">
+  <section class="section section-soft" id="faq">
     <div class="container narrow">
       <h2>Questions about enamelled wire</h2>
       <div class="faq">
@@ -243,16 +252,25 @@ const specs: [string, string][] = [
     apply();
   }
 
-  // Jumps to a size (#swg-22) land below the sticky column header: measure it, then line the row up again.
+  // Jumps to a size (#swg-22) land below the sticky column header: measure it.
   const gaugeTable = document.querySelector<HTMLTableElement>('.gauge-table');
   const thead = gaugeTable?.tHead;
   if (gaugeTable && thead) {
     const measure = () => gaugeTable.style.setProperty('--thead-h', `${thead.offsetHeight}px`);
     measure();
     window.addEventListener('resize', measure);
-    const target = /^#swg-\d+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
-    if (target && !target.hidden) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
   }
+
+  // Arriving from another page (#swg-22, #gauges, #faq): line the target up again once the page is laid out,
+  // as the browser's own jump can land too early or not at all.
+  let hashId = '';
+  try {
+    hashId = decodeURIComponent(location.hash.slice(1));
+  } catch {
+    hashId = '';
+  }
+  const hashTarget = hashId ? document.getElementById(hashId) : null;
+  if (hashTarget && !hashTarget.hidden) requestAnimationFrame(() => hashTarget.scrollIntoView({ block: 'start' }));
 </script>
 
 <style>
@@ -260,9 +278,20 @@ const specs: [string, string][] = [
     margin-top: 24px;
   }
   .spool-art {
+    --pad: clamp(16px, 3vw, 32px);
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 3;
     background: var(--bg-soft);
     border-radius: var(--radius-lg);
-    padding: 12px;
+  }
+  /* Fitted inside the 4:3 frame, so a tall photo never stretches it */
+  .spool-art :global(img) {
+    position: absolute;
+    inset: var(--pad);
+    width: calc(100% - 2 * var(--pad));
+    height: calc(100% - 2 * var(--pad));
+    object-fit: contain;
   }
   .narrow {
     max-width: 880px;

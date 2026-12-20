@@ -9,11 +9,12 @@
 
 export const site = {
   name: 'TM Copper Wire',
-  brand: 'True Master Enamel Wire',
+  // Shown under the name in the header and footer
+  subtitle: 'Super Enamelled Wire',
   tagline: 'True Choice of Professionals',
   url: 'https://tmcopperwire.com',
   description:
-    'TM Copper Wire makes True Master super enamelled copper winding wire (99.9% pure copper) and supplies Class B, H and C insulating varnish from Gujranwala, Pakistan.',
+    'TM Copper Wire makes super enamelled copper winding wire (99.9% pure copper) and supplies Class B, H and C insulating varnish from Gujranwala, Pakistan.',
 
   // Year the business started, e.g. '2012'. Leave empty to hide it.
   founded: '',

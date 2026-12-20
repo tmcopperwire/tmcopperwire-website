@@ -17,7 +17,7 @@ const pages = nav.filter((n) => !n.children);
           <Logo size={52} />
           <div>
             <strong>{site.name}</strong>
-            <span>{site.brand}</span>
+            <span>{site.subtitle}</span>
           </div>
         </div>
         <p>
@@ -92,7 +92,7 @@ const pages = nav.filter((n) => !n.children);
 
     <div class="footer-bottom">
       <span>© {year} {site.name}. All rights reserved.</span>
-      <span>{site.brand}: {site.tagline}</span>
+      <span>{site.subtitle}: {site.tagline}</span>
     </div>
   </div>
 </footer>

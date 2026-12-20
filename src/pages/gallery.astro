@@ -5,37 +5,50 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import Illustration from '../components/Illustration.astro';
 import CtaBand from '../components/CtaBand.astro';
-import brandImage from '../assets/brand/true-master-brand.jpg';
-import { illustrations, minPhotos, captionFromFile } from '../data/gallery';
+import brandImage from '../assets/brand/tm-copper-wire-brand.jpg';
+import { illustrations, minPhotos, captionFromFile, photoInfo } from '../data/gallery';
 
 // Every image dropped into src/assets/gallery/ shows up here automatically.
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/gallery/*.{jpg,jpeg,png,webp,avif}', {
   eager: true,
 });
-const photos = await Promise.all(
-  Object.keys(files)
-    .sort()
-    .map(async (path) => {
+// Photos listed in photoInfo come first, in that order, with their captions and alt text.
+const order = new Map(photoInfo.map((p, i) => [p.file, i]));
+const photos = (
+  await Promise.all(
+    Object.keys(files).map(async (path) => {
       const src = files[path].default;
+      const file = path.split('/').pop()!;
+      const info = photoInfo.find((p) => p.file === file);
+      const caption = info?.caption ?? captionFromFile(path);
       // A large but compressed version for the enlarged view
       const full = await getImage({ src, width: Math.min(src.width, 1600), format: 'webp' });
-      return { src, full: full.src, caption: captionFromFile(path) };
+      return {
+        src,
+        file,
+        full: full.src,
+        caption,
+        alt: info?.alt ?? caption,
+        cutout: info?.cutout ?? false,
+        focus: info?.focus,
+      };
     }),
-);
+  )
+).sort((a, b) => (order.get(a.file) ?? Infinity) - (order.get(b.file) ?? Infinity) || a.file.localeCompare(b.file));
 
 const showIllustrations = photos.length < minPhotos;
 ---
 
 <BaseLayout
   title="Gallery"
-  description="Pictures of True Master enamelled copper winding wire, coils, windings and insulating varnish from TM Copper Wire, Gujranwala."
+  description="Pictures of enamelled copper winding wire, coils, windings and insulating varnish from TM Copper Wire, Gujranwala."
   breadcrumbs={[{ name: 'Gallery', href: '/gallery/' }]}
 >
   <PageHero
     title="Gallery"
     lead={showIllustrations
       ? 'Our wire, coils and varnish. Factory photos are being added; until then, these drawings show what we make.'
-      : 'Our factory, wire and varnish.'}
+      : 'Our wire and varnish, and the motors and windings they go into.'}
     crumbs={[{ name: 'Gallery', href: '/gallery/' }]}
   />
 
@@ -45,12 +58,13 @@ const showIllustrations = photos.length < minPhotos;
         {
           photos.map((p, i) => (
             <li>
-              <button type="button" class="tile" data-full={p.full} data-caption={p.caption}>
+              <button type="button" class:list={['tile', { 'tile-cutout': p.cutout }]} data-full={p.full} data-caption={p.caption}>
                 <Image
                   src={p.src}
                   widths={[400, 700, 1000]}
                   sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw"
-                  alt={p.caption}
+                  alt={p.alt}
+                  style={p.focus ? `object-position: ${p.focus}` : undefined}
                   loading={i < 3 ? 'eager' : 'lazy'}
                 />
                 <span class="caption">{p.caption}</span>
@@ -59,15 +73,15 @@ const showIllustrations = photos.length < minPhotos;
           ))
         }
         <li>
-          <button type="button" class="tile" data-caption="True Master brand artwork">
+          <button type="button" class="tile" data-caption="TM Copper Wire brand artwork">
             <Image
               src={brandImage}
               widths={[400, 700]}
               sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw"
               formats={['avif', 'webp']}
-              alt="True Master brand artwork: the TM emblem inside a ring of copper wire"
+              alt="TM Copper Wire brand artwork: the TM emblem inside a ring of copper wire"
             />
-            <span class="caption">True Master brand artwork</span>
+            <span class="caption">TM Copper Wire brand artwork</span>
           </button>
         </li>
         {
@@ -111,7 +125,7 @@ const showIllustrations = photos.length < minPhotos;
     if (full) {
       const img = document.createElement('img');
       img.src = full;
-      img.alt = tile.dataset.caption || '';
+      img.alt = tile.querySelector('img')?.alt || tile.dataset.caption || '';
       body.appendChild(img);
     } else {
       const media = tile.querySelector('img, svg');
@@ -168,6 +182,11 @@ const showIllustrations = photos.length < minPhotos;
     aspect-ratio: 4 / 3;
     object-fit: cover;
     transition: transform 0.3s ease;
+  }
+  .tile-cutout :global(img) {
+    object-fit: contain;
+    background: var(--bg-soft);
+    padding: 16px;
   }
   .tile-art :global(svg) {
     background: var(--bg-soft);

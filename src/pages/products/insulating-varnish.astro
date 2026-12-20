@@ -2,7 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
-import Illustration from '../../components/Illustration.astro';
+import { Image } from 'astro:assets';
+import varnishBottles from '../../assets/gallery/tm-copper-wire-insulating-varnish-bottles.webp';
+import { photo } from '../../data/gallery';
 import VarnishScale from '../../components/VarnishScale.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { whatsappLink } from '../../data/site';
@@ -60,7 +62,12 @@ import { faqSchema } from '../../data/schema';
         </dl>
       </div>
       <div class="cans-art">
-        <Illustration name="varnish" title="Class B, H and C insulating varnish tins" />
+        <Image
+          src={varnishBottles}
+          widths={[300, 450, 700]}
+          sizes="(min-width: 900px) 360px, 70vw"
+          alt={photo('tm-copper-wire-insulating-varnish-bottles.webp').alt}
+        />
       </div>
     </div>
   </section>
@@ -175,9 +182,20 @@ import { faqSchema } from '../../data/schema';
     max-width: 880px;
   }
   .cans-art {
+    --pad: clamp(16px, 3vw, 32px);
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 3;
     background: var(--bg-soft);
     border-radius: var(--radius-lg);
-    padding: 12px;
+  }
+  /* Fitted inside the 4:3 frame, so a tall photo never stretches it */
+  .cans-art :global(img) {
+    position: absolute;
+    inset: var(--pad);
+    width: calc(100% - 2 * var(--pad));
+    height: calc(100% - 2 * var(--pad));
+    object-fit: contain;
   }
   .benefits {
     display: grid;

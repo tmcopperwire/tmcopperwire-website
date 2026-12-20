@@ -1,6 +1,6 @@
 /* ─────────────────────────────────────────────────────────────
    TM Copper Wire: global styles
-   Colours come from the True Master logo: espresso brown,
+   Colours come from the TM Copper Wire logo: espresso brown,
    copper, royal blue, red and gold.
    ───────────────────────────────────────────────────────────── */
 
@@ -202,7 +202,8 @@ address {
   color: var(--muted);
   margin: 0;
 }
-.section-dark .section-head p {
+.section-dark .section-head p,
+.section-dark .lead {
   color: var(--on-dark-muted);
 }
 .lead {
