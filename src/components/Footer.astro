@@ -5,6 +5,14 @@ import { site, nav, whatsappLink, fullAddress } from '../data/site';
 
 const year = new Date().getFullYear();
 const socials = Object.entries(site.social).filter(([, url]) => Boolean(url));
+const socialNames: Record<string, string> = {
+  facebook: 'Facebook',
+  instagram: 'Instagram',
+  youtube: 'YouTube',
+  tiktok: 'TikTok',
+  linkedin: 'LinkedIn',
+};
+const socialLabel = (key: string) => `${site.name} on ${socialNames[key] ?? key}`;
 const products = nav.find((n) => n.children)?.children ?? [];
 const pages = nav.filter((n) => !n.children);
 ---
@@ -28,7 +36,7 @@ const pages = nav.filter((n) => !n.children);
           socials.length > 0 && (
             <div class="social">
               {socials.map(([name, url]) => (
-                <a href={url} target="_blank" rel="noopener" aria-label={name}>
+                <a href={url} target="_blank" rel="noopener" aria-label={socialLabel(name)} title={socialLabel(name)}>
                   <Icon name={name} />
                 </a>
               ))}

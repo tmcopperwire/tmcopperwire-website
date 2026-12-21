@@ -60,12 +60,13 @@ export const site = {
   hours: [] as { days: string; time: string }[],
 
   // Paste full profile links to show icons in the footer. Empty ones are hidden.
+  // All of these are also listed at https://linktr.ee/tmcopperwire
   social: {
-    facebook: '',
-    instagram: '',
-    youtube: '',
-    tiktok: '',
-    linkedin: '',
+    facebook: 'https://www.facebook.com/tmcopperwire',
+    instagram: 'https://www.instagram.com/tmcopperwire/',
+    youtube: 'https://www.youtube.com/@tmcopperwire',
+    tiktok: 'https://www.tiktok.com/@tmcopperwire',
+    linkedin: 'https://www.linkedin.com/company/tmcopperwire/',
   },
 
   // Tawk.to live chat. Set enabled to false to remove the chat bubble.
