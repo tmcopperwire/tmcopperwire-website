@@ -45,6 +45,7 @@ Most edits are in **`src/data/`**. Each file has notes at the top explaining wha
 **Photos**
 
 - **Gallery:** drop `.jpg` / `.png` / `.webp` files into `src/assets/gallery/`. They show up automatically and are resized and compressed during the build. Name each file in lowercase words joined by hyphens that say what it shows, because Google reads the file name (`tm-copper-wire-enamelled-wire-drum.webp`). Then add its caption and alt text to `photoInfo` in `src/data/gallery.ts`, which also sets the order. A photo not listed there still shows, last, with its file name as the caption. Once there are 6 or more photos, the placeholder drawings disappear.
+- **Home page slideshow:** three background photos in `src/assets/hero/`. Each has a wide version (1920 × 800, subject in the right half because the text covers the left) and a `-mobile` version (960 × 840) for phones. To swap one, replace both files. Captions and alt text are at the top of `src/components/HeroSlides.astro`.
 - **Product photos:** the home page, Products page and both product pages use photos from `src/assets/gallery/`. To swap one, change the import at the top of that page.
 - **Team photos:** put the photo in `src/assets/team/`, named with the person's name and role, and write its file name in `src/data/team.ts` (`photo: 'hafiz-usman-ceo-tm-copper-wire.webp'`). Each person in that list gets a profile on the Team page.
 - **Social share image** (shown when the link is shared on WhatsApp/Facebook): `public/og-image.jpg`, 1200 × 630 px.

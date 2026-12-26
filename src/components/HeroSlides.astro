@@ -1,0 +1,394 @@
+---
+/**
+ * Home page hero: a slideshow of full-width background photos behind the text.
+ *
+ * To change a slide, replace its two files in src/assets/hero/ (or change the
+ * imports below):
+ *   wide  - 1920 x 800, for tablets and computers. Keep the subject in the right half
+ *           and the rest a plain dark brown; the text sits there.
+ *   small - 960 x 840, for phones. Shown above the text.
+ *
+ * Kept light on purpose:
+ *  - No slider library.
+ *  - Only the first photo loads with the page. The others load once the page has
+ *    finished (or as soon as a visitor reaches for the buttons), so they are ready to show.
+ *  - The buttons answer at once, even if a photo is still on its way.
+ *  - The hero's size comes from the text, so nothing on the page moves.
+ *  - It rests while off screen, in a background tab or when its buttons have keyboard
+ *    focus, and does not start by itself for visitors who use reduced motion or data saver.
+ */
+import { getImage } from 'astro:assets';
+import rangeWide from '../assets/hero/tm-copper-wire-enamelled-wire-and-varnish-range.webp';
+import rangeSmall from '../assets/hero/tm-copper-wire-enamelled-wire-and-varnish-range-mobile.webp';
+import plantsWide from '../assets/hero/vertical-and-horizontal-enamelling-plants.webp';
+import plantsSmall from '../assets/hero/vertical-and-horizontal-enamelling-plants-mobile.webp';
+import usesWide from '../assets/hero/fans-pumps-motors-and-transformers-wound-with-copper-wire.webp';
+import usesSmall from '../assets/hero/fans-pumps-motors-and-transformers-wound-with-copper-wire-mobile.webp';
+
+const photos = [
+  {
+    caption: 'Our wire and varnish',
+    alt: 'TM Copper Wire enamelled copper wire on two spools and a drum, beside three bottles of insulating varnish, on a round display stand',
+    wide: rangeWide,
+    small: rangeSmall,
+  },
+  {
+    caption: 'Our vertical and horizontal plants',
+    alt: 'Copper wires running up through the vertical enamelling plant and across the enamel roller of the horizontal plant',
+    wide: plantsWide,
+    small: plantsSmall,
+  },
+  {
+    caption: 'Where our wire is used',
+    alt: 'Machines wound with enamelled copper wire: ceiling and pedestal fans, a washing machine, a transformer, water pumps, electric motors and a generator',
+    wide: usesWide,
+    small: usesSmall,
+  },
+];
+
+const phone = '(max-width: 639px)';
+// The wide photo is scaled to the hero's height (see .hero in index.astro), so it can be wider than the screen.
+const wideSizes = '(min-width: 1280px) max(100vw, 98vw + 260px), (min-width: 768px) max(100vw, 1200px), 1010px';
+const set = async (src: ImageMetadata, format: 'avif' | 'webp', widths: number[]) =>
+  (await getImage({ src, format, widths })).srcSet.attribute;
+
+const slides = await Promise.all(
+  photos.map(async (p) => ({
+    ...p,
+    sources: [
+      { media: phone, type: 'image/avif', srcset: await set(p.small, 'avif', [420, 640, 800, 960]) },
+      { media: phone, type: 'image/webp', srcset: await set(p.small, 'webp', [420, 640, 800, 960]) },
+      { type: 'image/avif', srcset: await set(p.wide, 'avif', [960, 1280, 1600, 1920]) },
+      // The dev server makes each image on request and needs seconds for an AVIF, so it only uses WebP
+    ].filter((s) => import.meta.env.PROD || s.type !== 'image/avif'),
+    fallback: await set(p.wide, 'webp', [960, 1280, 1600, 1920]),
+    src: (await getImage({ src: p.wide, format: 'webp', width: 1280 })).src,
+  })),
+);
+---
+
+<div class="slides" data-slides role="group" aria-roledescription="carousel" aria-label="Our products, plants and uses">
+  <div class="frame" data-frame aria-live="off">
+    {
+      slides.map((slide, i) => (
+        <div
+          class:list={['slide', { 'is-on': i === 0 }]}
+          role="group"
+          aria-roledescription="slide"
+          aria-label={`${i + 1} of ${slides.length}: ${slide.caption}`}
+          data-caption={slide.caption}
+          hidden={i > 0}
+        >
+          <picture>
+            {slide.sources.map((s) => (
+              <source media={s.media} type={s.type} srcset={s.srcset} sizes={s.media ? '100vw' : wideSizes} />
+            ))}
+            <img
+              src={slide.src}
+              srcset={slide.fallback}
+              sizes={wideSizes}
+              width={slide.wide.width}
+              height={slide.wide.height}
+              alt={slide.alt}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              fetchpriority={i === 0 ? 'high' : 'low'}
+              decoding="async"
+            />
+          </picture>
+        </div>
+      ))
+    }
+  </div>
+  <div class="container controls" data-controls>
+    <p class="caption" data-caption-text>{slides[0].caption}</p>
+    {
+      slides.map((slide, i) => (
+        <button type="button" class="dot" data-dot aria-label={`Show slide ${i + 1}: ${slide.caption}`} aria-current={i === 0 ? 'true' : undefined} />
+      ))
+    }
+    <button type="button" class="toggle" data-toggle aria-label="Pause slideshow">
+      <svg class="i-pause" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 3h3v10H4zM9 3h3v10H9z" /></svg>
+      <svg class="i-play" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5 2.8v10.4L13 8z" /></svg>
+    </button>
+  </div>
+  <noscript><style is:inline>.slides .controls { display: none; }</style></noscript>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-slides]');
+  if (root) {
+    const SECONDS = 3;
+    const frame = root.querySelector<HTMLElement>('[data-frame]')!;
+    const slides = [...frame.querySelectorAll<HTMLElement>('.slide')];
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]')!;
+    const caption = root.querySelector<HTMLElement>('[data-caption-text]')!;
+    const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+    const stillOnly = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let current = 0;
+    let request = 0;
+    let timer = 0;
+    let ready = false; // the page has finished loading
+    let onScreen = true;
+    let focused = false;
+    let playing = !saveData && !stillOnly;
+
+    const photoOf = (n: number) => slides[n].querySelector('img')!;
+
+    /** Load a slide's photo; resolves once it can be drawn without a flash, or has failed. */
+    const prepare = (n: number) => {
+      const img = photoOf(n);
+      if (slides[n].hidden) {
+        slides[n].hidden = false;
+        img.loading = 'eager';
+      } else if (img.complete && !img.naturalWidth) {
+        img.src = img.src; // it failed before, for example on a weak signal: try again
+      }
+      return img.decode().catch(() => {});
+    };
+    const prepareAll = async () => {
+      if (saveData) return;
+      for (let i = 1; i < slides.length; i++) await prepare(i);
+    };
+
+    const canPlay = () => ready && playing && onScreen && !focused && !document.hidden;
+
+    const schedule = () => {
+      clearTimeout(timer);
+      if (!canPlay()) return;
+      timer = window.setTimeout(async () => {
+        const next = (current + 1) % slides.length;
+        const asked = request;
+        await prepare(next);
+        if (asked !== request || !canPlay()) return; // the visitor did something meanwhile
+        if (photoOf(next).naturalWidth) show(next);
+        else schedule();
+      }, SECONDS * 1000);
+    };
+
+    const show = async (n: number) => {
+      clearTimeout(timer);
+      const mine = ++request;
+      current = n;
+      caption.textContent = slides[n].dataset.caption!;
+      dots.forEach((d, i) => (i === n ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+
+      // Give the photo a moment; if it is still on its way, change slides anyway and fade it in when it arrives
+      let late = false;
+      const photo = prepare(n);
+      await Promise.race([photo, new Promise<void>((go) => setTimeout(() => ((late = true), go()), 250))]);
+      if (mine !== request) return; // another slide was asked for meanwhile
+      slides.forEach((s, i) => s.classList.toggle('is-on', i === n));
+      if (late) photo.then(() => mine === request && photoOf(n).animate([{ opacity: 0 }, { opacity: 1 }], stillOnly ? 0 : 400));
+      schedule();
+    };
+
+    const setPlaying = (on: boolean) => {
+      playing = on;
+      root.classList.toggle('is-paused', !on);
+      toggle.setAttribute('aria-label', on ? 'Pause slideshow' : 'Play slideshow');
+      frame.setAttribute('aria-live', on ? 'off' : 'polite');
+      schedule();
+    };
+
+    /** The visitor picked a slide, so stop moving on by itself. */
+    const pick = (n: number) => {
+      setPlaying(false);
+      show((n + slides.length) % slides.length);
+    };
+
+    dots.forEach((d, i) => d.addEventListener('click', () => pick(i)));
+    toggle.addEventListener('click', () => {
+      ready = true;
+      setPlaying(!playing);
+    });
+
+    // Reaching for the buttons is a hint that the other photos are wanted
+    root.querySelector('[data-controls]')!.addEventListener('pointerenter', prepareAll, { once: true });
+
+    // Swipe on touch screens
+    let startX = 0;
+    let startY = 0;
+    frame.addEventListener('touchstart', (e) => ({ clientX: startX, clientY: startY } = e.changedTouches[0]), { passive: true });
+    frame.addEventListener(
+      'touchend',
+      (e) => {
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) pick(current + (dx < 0 ? 1 : -1));
+      },
+      { passive: true },
+    );
+
+    // Rest while focused by keyboard, off screen or in a background tab
+    root.addEventListener('focusin', (e) => {
+      focused = (e.target as HTMLElement).matches(':focus-visible');
+      schedule();
+    });
+    root.addEventListener('focusout', () => {
+      focused = false;
+      schedule();
+    });
+    document.addEventListener('visibilitychange', schedule);
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      schedule();
+    }).observe(frame);
+
+    setPlaying(playing);
+    root.classList.add('is-live');
+    const start = () => {
+      ready = true;
+      schedule();
+      prepareAll();
+    };
+    if (document.readyState === 'complete') start();
+    else addEventListener('load', () => setTimeout(start, 300), { once: true });
+  }
+</script>
+
+<style>
+  /* Phones and tablets: the photo fills the top of the hero and fades into the text below it.
+     --photo-h is also the space the hero text leaves for it (index.astro). */
+  .frame {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--photo-h);
+    display: grid;
+    overflow: hidden;
+    background: radial-gradient(45% 70% at 68% 48%, #462c1f, transparent); /* the photos' backdrop, seen while one loads */
+  }
+  .frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 78%, var(--dark) 99%);
+  }
+  /* Slides are stacked in one cell and cross-faded */
+  .slide {
+    grid-area: 1 / 1;
+    position: relative;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.8s ease,
+      visibility 0s 0.8s;
+  }
+  .slide[hidden] {
+    display: none;
+  }
+  .slide.is-on {
+    z-index: 1;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.8s ease;
+  }
+  .frame::after,
+  .controls {
+    z-index: 2;
+  }
+  .slide img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right center;
+    color: transparent; /* no alt text over the hero while loading */
+  }
+
+  .controls {
+    position: absolute;
+    top: calc(var(--photo-h) - 20px);
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+  }
+  .caption {
+    margin: 0 auto 0 0;
+    color: var(--on-dark);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .controls button {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--on-dark);
+    cursor: pointer;
+  }
+  /* No buttons until the script is ready to answer them */
+  .slides:not(:global(.is-live)) button {
+    visibility: hidden;
+  }
+  .dot {
+    width: 28px;
+  }
+  .dot::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #a68c7b;
+    transition: background-color 0.15s ease;
+  }
+  .dot:hover::before {
+    background: #fff;
+  }
+  .dot[aria-current]::before {
+    background: var(--copper-light);
+    box-shadow: 0 0 0 3px rgb(232 160 106 / 35%);
+  }
+  .toggle {
+    width: 44px;
+    margin-right: -14px;
+  }
+  .toggle:hover {
+    color: #fff;
+  }
+  .i-play,
+  .is-paused .i-pause {
+    display: none;
+  }
+  .is-paused .i-play {
+    display: block;
+  }
+
+  /* Computers: the photo fills the whole hero, a little darker on the left where the text is */
+  @media (min-width: 1280px) {
+    .frame {
+      inset: 0;
+      height: auto;
+    }
+    .frame::after {
+      background: linear-gradient(90deg, rgb(26 17 12 / 50%) 0%, rgb(26 17 12 / 45%) 28%, transparent 40%);
+    }
+    .controls {
+      top: auto;
+      bottom: 22px;
+    }
+    /* Under the text, clear of the photos: dots, pause button, caption */
+    .caption {
+      order: 1;
+      margin: 0 0 0 6px;
+    }
+    .dot:first-of-type {
+      margin-left: -9px;
+    }
+    .toggle {
+      margin-right: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slide,
+    .slide.is-on {
+      transition: none;
+    }
+  }
+</style>
