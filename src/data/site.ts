@@ -50,9 +50,12 @@ export const site = {
 
   maps: {
     // Link from the Google Maps / Business Profile "Share" button.
-    shareUrl: 'https://share.google/MAaRTtX6zJlLXyNJb',
-    // What the embedded map searches for. Replace with "lat,lng" for a pin-point location.
-    embedQuery: 'Kacha Khiali Road, Gulistan Colony, Gujranwala, Pakistan',
+    shareUrl: 'https://maps.app.goo.gl/cnNGD4W41CJf2qDk8',
+    // Map on the contact page, pinned to our Google listing. The name on the pin comes from
+    // the listing, so it changes by itself when the listing is renamed. To replace it, open
+    // the listing in Google Maps, choose Share > Embed a map and copy the link inside src="...".
+    embedUrl:
+      'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1700!2d74.1766084!3d32.1375047!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x391f2b0a649b9113%3A0x68d232e9e03bfe8c!2sTM%20Copper%20Wire!5e0!3m2!1sen!2spk',
   },
 
   // Opening hours shown on the contact page. Leave the list empty to hide them.

@@ -4,7 +4,7 @@ import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import { site, whatsappLink, mailLink } from '../data/site';
 
-const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(site.maps.embedQuery)}&z=15&output=embed`;
+const mapSrc = site.maps.embedUrl;
 ---
 
 <BaseLayout

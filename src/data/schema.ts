@@ -51,26 +51,20 @@ export function businessSchema() {
       areaServed: 'PK',
       availableLanguage: ['English', 'Urdu'],
     },
+    // Plain offers, not "Product" entries: Google rejects a Product that has no price,
+    // review or rating, and we quote prices on the day.
     makesOffer: [
       {
         '@type': 'Offer',
-        itemOffered: {
-          '@type': 'Product',
-          name: 'Super enamelled copper winding wire',
-          brand: { '@type': 'Brand', name: site.name },
-          url: abs('/products/enamelled-copper-wire/'),
-          image: [abs(wireDrum.src), abs(wireSpools.src)],
-        },
+        name: 'Super enamelled copper winding wire',
+        url: abs('/products/enamelled-copper-wire/'),
+        image: [abs(wireDrum.src), abs(wireSpools.src)],
       },
       {
         '@type': 'Offer',
-        itemOffered: {
-          '@type': 'Product',
-          name: 'Insulating varnish, Class B, H and C',
-          brand: { '@type': 'Brand', name: site.name },
-          url: abs('/products/insulating-varnish/'),
-          image: abs(varnishBottles.src),
-        },
+        name: 'Insulating varnish, Class B, H and C',
+        url: abs('/products/insulating-varnish/'),
+        image: abs(varnishBottles.src),
       },
     ],
     sameAs,
